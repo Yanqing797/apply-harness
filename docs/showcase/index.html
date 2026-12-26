@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN" data-ds="apple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Apply Harness · 网申路径实验室</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f5f5f7; --paper:#fff; --ink:#17213a; --muted:#46536a; --line:#d9dee9;
+  --glass:rgba(255,255,255,.76); --soft:#e9f0ff; --blue:#114ebd;
+  --ok:#006650; --warn:#934000; --hover:rgba(10,43,99,.06); --focus:#076adb;
+  --space:24px; --gap:16px; --tight:8px; --radius:28px;
+  --effect:200ms cubic-bezier(.34,.80,.34,1);
+  --move:350ms cubic-bezier(.38,1.21,.22,1);
+}
+[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#101216; --paper:#1c2029; --ink:#f5f7ff; --muted:#c0c8d8; --line:#424a60;
+  --glass:rgba(39,44,56,.84); --soft:#253655; --blue:#a0c5ff;
+  --ok:#82dfbe; --warn:#ffbc81; --hover:rgba(255,255,255,.07); --focus:#88beff;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/22px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums }
+main,nav,footer { width:min(1120px,100% - 48px); margin-inline:auto }
+nav,.actions,.brand,.split,.switch,button,a,.row { display:flex; align-items:center; gap:var(--tight) }
+nav { position:sticky; top:16px; z-index:2; margin-top:16px; padding:6px 8px 6px 20px; background:var(--glass); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border:1px solid var(--line); border-radius:40px; box-shadow:0 8px 32px #1336630d }
+.brand { margin-right:auto; font-size:16px }
+.brand svg { color:var(--blue) }
+button,a,.brand { font-weight:500 }
+button,a { background:none; color:inherit; border:none; font-family:inherit; font-size:14px; line-height:22px; min-width:48px; min-height:48px; padding:8px 16px; justify-content:center; border-radius:24px; text-decoration:none; cursor:pointer; transition:background-color var(--effect),color var(--effect) }
+button:hover,a:hover { background:var(--hover) }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+[aria-pressed=true],.primary { background:var(--blue); color:var(--paper) }
+[aria-pressed=true]:hover,.primary:hover { background:color-mix(in srgb,var(--blue) 94%,var(--ink)) }
+#theme { color:var(--ink); padding:8px; background:var(--hover) }
+.hero { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:var(--space); padding-block:64px }
+.hero svg { width:100%; display:block }
+h1,h2,h3,p,pre { margin:0 }
+h1 { font-size:clamp(38px,5vw,68px); line-height:calc(1em + 8px); font-weight:600; letter-spacing:-.04em; margin:16px 0 24px }
+em { color:var(--blue); font-style:normal }
+p { color:var(--muted) }
+.lead { font-size:16px; line-height:24px; max-width:27em }
+.eyebrow { color:var(--blue); font-weight:500 }
+.actions { flex-wrap:wrap; margin-top:24px }
+.primary { padding-inline:24px }
+section { scroll-margin-top:104px; margin-bottom:64px }
+h2 { font-size:30px; line-height:38px; letter-spacing:-.02em; font-weight:600 }
+h3 { font-size:16px; line-height:24px; font-weight:500 }
+.split { justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px }
+.switch { padding:4px; background:var(--hover); border-radius:32px; gap:0 }
+.panel { background:var(--paper); border-radius:var(--radius); padding:32px; border:1px solid var(--line) }
+.row { display:grid; grid-template-columns:112px repeat(4,minmax(0,1fr)); gap:20px }
+.row+.row { border-top:1px solid var(--line); padding-top:24px; margin-top:24px }
+.node { position:relative; display:grid; gap:8px; align-content:start; min-height:80px }
+.node:before { content:""; border-radius:50%; width:12px; height:12px; background:currentColor; margin-block:4px }
+.node:not(:last-child):after { position:absolute; content:""; left:20px; right:0; top:9px; border-top:2px solid var(--line) }
+.node b { font-weight:500 }
+.node span { color:var(--muted) }
+.pass { color:var(--ok) } .hold { color:var(--warn) } .wait { color:var(--muted) }
+.explain { display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:space-between; margin-top:24px; padding:16px 20px; background:var(--soft); border-radius:12px }
+.explain p { color:var(--ink); flex:1 1 240px }
+[hidden] { display:none }
+pre,code { font:14px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums slashed-zero; font-variant-ligatures:none; white-space:pre-wrap; overflow-wrap:anywhere }
+pre { color:var(--blue) }
+.proof { display:grid; gap:24px; grid-template-columns:1fr 1fr; align-items:center }
+.proof p { line-height:1.65; max-width:28em }
+.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-block:24px }
+.metrics div { display:grid; gap:8px; font-weight:500 }
+.metrics strong { font-size:30px; line-height:38px }
+table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left }
+th,td { padding:12px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+th { color:var(--muted); font-weight:500 }
+td:last-child,th:last-child { white-space:nowrap; text-align:right; width:88px }
+td:first-child { font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums slashed-zero; font-variant-ligatures:none }
+#drop { border:1px dashed var(--blue); padding:16px; border-radius:12px; display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+#drop p { margin-right:auto }
+[id=drop].active { background:var(--soft) }
+#status { margin-top:16px }
+details { margin-top:24px; color:var(--muted) }
+summary { cursor:pointer; min-height:48px; padding-block:12px }
+details p { margin-block:8px }
+footer { padding:0 0 48px; color:var(--muted) }
+@keyframes fade { from { filter:opacity(.4) } to { filter:opacity(1) } }
+.node,pre { animation:fade var(--effect) }
+#stamp { transform-origin:340px 276px; transition:transform var(--move) }
+.hero svg:hover #stamp { transform:rotate(-8deg) scale(1.05) }
+@media(max-width:860px) {
+ .row { grid-template-columns:repeat(4,minmax(0,1fr)) }
+ .row h3 { grid-column:1/-1 }
+ .panel { padding:20px; border-radius:20px }
+ .hero { padding-block:48px }
+ .proof { grid-template-columns:1fr }
+}
+@media(max-width:660px) {
+ main,nav,footer { width:calc(100% - 32px) }
+ nav { gap:0; padding-left:12px; top:8px }
+ nav a { padding-inline:8px }
+ nav a[href="#proof"] { display:none }
+ .brand { font-size:14px; gap:4px }
+ .hero { grid-template-columns:1fr; padding:48px 4px 32px; gap:16px }
+ .hero svg { max-width:300px; margin:auto }
+ h1 { font-size:38px; line-height:46px }
+ .switch { width:100% }
+ .switch button { flex:1; padding-inline:4px }
+ .panel { padding:16px }
+ .tracks { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+ .row { display:flex; flex-direction:column; align-items:stretch; gap:16px }
+ .row+.row { border:0; margin:0; padding:0 }
+ .node { min-height:80px; padding-left:20px; gap:4px }
+ .node:before { position:absolute; top:2px; width:10px; height:10px }
+ .node:not(:last-child):after { width:2px; left:4px; top:24px; bottom:-12px; background:var(--line); border:0 }
+ .metrics { grid-template-columns:1fr 1fr }
+ section { margin-bottom:48px }
+}
+@media(max-width:360px) { nav a[href="#sim"] { display:none } }
+@media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
+</style>
+</head>
+<body>
+<nav aria-label="主要导航">
+  <span class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="8" fill="currentColor"/><path d="M7 14l5 5 9-10" stroke="var(--paper)" stroke-width="2.5" fill="none"/></svg>Apply Harness</span>
+  <a href="#sim">模拟</a><a href="#proof">留档</a><a href="#board">看板</a>
+  <button id="theme" aria-label="切换日夜主题"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
+</nav>
+<main>
+<header class="hero">
+  <div>
+    <p class="eyebrow">校招网申辅助框架　/　v0.1</p>
+    <h1>表单会变。<br><em>回执为准。</em></h1>
+    <p class="lead">模型建议怎么填，你决定是否提交。遇到验证就接手，断线后先查证，避免同一岗位重复投递。</p>
+    <div class="actions"><a class="primary" href="#sim">模拟一次断线 ↓</a><a href="#board">导入脱敏日志</a></div>
+  </div>
+  <svg viewBox="0 0 480 390" role="img" aria-label="叠放的模拟申请表与蓝色回执印章">
+    <defs>
+      <linearGradient id="sheet" x2=".8" y2="1"><stop stop-color="#78c5ff"/><stop offset="1" stop-color="#0e39c2"/></linearGradient>
+      <linearGradient id="face" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cce2ff"/></linearGradient>
+      <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#123992" flood-opacity=".18"/></filter>
+    </defs>
+    <g fill="none" stroke="var(--blue)" opacity=".19" transform="rotate(-19 240 195)">
+      <ellipse cx="240" cy="195" rx="237" ry="148"/><ellipse cx="240" cy="195" rx="222" ry="133"/><ellipse cx="240" cy="195" rx="207" ry="118"/>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="110" y="42" width="206" height="268" rx="26" fill="url(#sheet)" transform="rotate(-15 213 176)"/>
+      <rect x="159" y="47" width="206" height="268" rx="26" fill="#93c0fc" stroke="#cce2ff" transform="rotate(12 262 181)"/>
+      <g transform="rotate(-4 227 210)">
+        <rect x="120" y="72" width="214" height="276" rx="26" fill="url(#face)" stroke="white" stroke-width="2"/>
+        <circle cx="167" cy="118" r="16" fill="url(#sheet)"/>
+        <path d="M204 118h88" stroke="#183161" stroke-width="10" stroke-linecap="round"/>
+        <path d="M155 168h138 M155 204h97 M155 240h131 M155 276h76" stroke="#a1badf" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g id="stamp"><circle cx="340" cy="276" r="62" fill="url(#sheet)" stroke="#fff" stroke-width="6"/><path d="M312 277l19 18 39-42" stroke="white" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
+    </g>
+  </svg>
+</header>
+<section id="sim">
+  <div class="split"><h2>两头严管，中间放手</h2>
+    <div class="switch" id="cases" role="group" aria-label="模拟场景"><button>表单改版</button><button>滑块验证</button><button>提交断线</button></div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <div class="tracks"><div class="row" id="fixed"></div><div class="row" id="guarded"></div></div>
+    <div class="explain"><p id="tip"></p><button class="primary" id="advance"></button></div>
+  </div>
+</section>
+<section id="proof">
+  <div class="split"><h2>什么算投递成功？</h2>
+    <div class="switch" id="samples" role="group" aria-label="脱敏样例"><button>运行回执</button><button>表单留档</button></div>
+  </div>
+  <div class="panel proof"><pre id="sample"></pre><p id="meaning" aria-live="polite"></p></div>
+</section>
+<section id="board">
+  <div class="split"><h2>运行看板</h2><p id="origin">内置模拟 · 按记录计数</p></div>
+  <div class="panel">
+    <div id="drop"><p>拖入脱敏 JSON（最大 2 MiB），仅在此页内存中解析。</p><input hidden id="file" type="file" accept=".json,application/json"><button class="primary" id="choose">选择文件</button><button id="reset">恢复示例</button></div>
+    <p id="status" role="status"></p>
+    <div class="metrics" id="metrics"></div>
+    <table aria-label="运行记录"><thead><tr><th>模拟编号</th><th>平台标签</th><th>状态</th></tr></thead><tbody id="records"></tbody></table>
+    <div class="actions" id="paging"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+    <details><summary>查看日志格式与生成命令</summary>
+      <code>run_dir="$(mktemp -d)" &amp;&amp;
+  python3 -B -m apply_harness demo --json &gt; "$run_dir/run.json" &amp;&amp;
+  printf '%s\n' "$run_dir/run.json"</code>
+      <p>数组最多 5000 条。
+      每条必填 id（1 至 32 位英文字母、数字、下划线或短横线）与 state（confirmed、handoff 或 unconfirmed）。
+      可选 platform 为 1 至 64 个字符的虚构平台标签。
+      禁止附带其他字段。</p>
+      <pre>[{"id":"A","state":"confirmed","platform":"模拟站"}]</pre>
+    </details>
+  </div>
+</section>
+</main>
+<footer>Apply Harness　/　MIT　·　仅供本人合规辅助。离线模拟不访问招聘网站，不绕过验证或反爬机制。</footer>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const root = document.documentElement;
+function theme(dark) {
+  root.dataset.theme = dark ? "dark" : "light";
+  el("theme").setAttribute("aria-pressed", String(dark));
+  el("theme").title = dark ? "切换到日间" : "切换到夜间";
+}
+theme(matchMedia("(prefers-color-scheme: dark)").matches);
+el("theme").onclick = () => theme(root.dataset.theme !== "dark");
+
+function element(tag, text, style = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = style;
+  return node;
+}
+function selector(id, callback, initial) {
+  const buttons = Array.from(el(id).children);
+  function select(index) {
+    buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(index === n)));
+    callback(index);
+  }
+  buttons.forEach((button, n) => button.onclick = () => select(n));
+  select(initial);
+  return select;
+}
+
+const paths = [
+  {
+    fixed: ["定位输入框","按旧顺序填表","字段错位","复核失败"],
+    guarded: ["核域与查重","匹配字段引用","等待本人复核","尚未提交"],
+    after: ["核域与查重","匹配字段引用","模拟逐岗确认","核验回执"],
+    tip: "字段换了顺序。模型可建议映射，只有本人能决定是否继续。",
+    action: "模拟本人复核", result: "模拟回执与岗位匹配，台账已确认。未知字段仍须停下核对。"
+  },
+  {
+    fixed: ["打开页面","出现滑块","等待超时","流程中断"],
+    guarded: ["核域与查重","保留草稿字段","等待本人验证","暂停调度"],
+    after: ["本人完成验证","复查历史与来源","恢复填表","待本人复核"],
+    tip: "提交前遇到滑块，保留字段标识。只有本人完成验证并确认前次执行已退出，才能恢复。",
+    action: "模拟验证后续跑", result: "已恢复草稿，仍需本人复核。验证完成不等于投递成功。"
+  },
+  {
+    fixed: ["打开页面","执行提交","响应丢失","重试可能重投"],
+    guarded: ["核域与查重","复核后写入意图","动作后断线","待核锁定"],
+    after: ["核域与查重","复核后写入意图","只读查证","回执已确认"],
+    tip: "动作可能已经生效。保留锁定，只读核查历史，不再提交。",
+    action: "模拟找回回执", result: "补获与岗位匹配的模拟回执，状态更新为已确认。没有新增提交。"
+  }
+];
+function track(id, title, steps, passed) {
+  const row = el(id);
+  row.replaceChildren(element("h3", title));
+  steps.forEach((label, i) => {
+    const style = i < passed ? "pass" : (i === passed ? "hold" : "wait");
+    const node = element("div", "", "node " + style);
+    node.append(element("b", label), element("span", "0" + (i + 1)));
+    row.append(node);
+  });
+}
+function simulate(index, advanced = false) {
+  const scenario = paths[index];
+  track("fixed", "传统脚本", scenario.fixed, index === 1 ? 1 : 2);
+  track("guarded", "Apply Harness", advanced ? scenario.after : scenario.guarded, advanced ? (index === 1 ? 3 : 4) : 2);
+  el("tip").textContent = advanced ? scenario.result : scenario.tip;
+  el("advance").textContent = advanced ? "重新模拟" : scenario.action;
+  el("advance").onclick = () => simulate(index, !advanced);
+}
+const selectCase = selector("cases", simulate, 2);
+document.querySelector(".hero .primary").onclick = () => selectCase(2);
+selector("samples", index => {
+  const view = index ? {id:"B",state:"handoff",draft:{fields:["full_name"]}} :
+    {id:"A",state:"confirmed",receipt:{kind:"receipt",status:"submitted"}};
+  el("sample").replaceChildren(element("code", JSON.stringify(view, null, 2)));
+  el("meaning").textContent = index ?
+    "交接摘要只列出草稿字段。等待本人处理登录验证，恢复前重新查重。" :
+    "岗位、动作、尝试和时间窗口都匹配，才计为已确认。这是回执摘要，不能作为授权或原始证据。";
+}, 0);
+
+const examples = [{"id":"A","state":"confirmed"},{"id":"B","state":"handoff"},{"id":"C","state":"unconfirmed"}];
+const labels = {confirmed:"已确认",handoff:"待接力",unconfirmed:"待核实"};
+let entries = [], page = 0, revision = 0;
+const pageSize = 10;
+const maxFileBytes = 2 * 1024 * 1024;
+function valid(row) {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+  if (!Object.keys(row).every(key => ["id","state","platform"].includes(key))) return false;
+  return typeof row.id === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(row.id) &&
+    typeof row.state === "string" && Object.hasOwn(labels, row.state) &&
+    (!Object.hasOwn(row, "platform") || (typeof row.platform === "string" &&
+      Array.from(row.platform).length >= 1 && Array.from(row.platform).length <= 64));
+}
+function drawPage() {
+  const body = el("records");
+  body.replaceChildren();
+  const shown = entries.slice(page * pageSize, (page + 1) * pageSize);
+  for (const row of shown) {
+    const tr = element("tr", "");
+    tr.append(element("td", row.id), element("td", row.platform?.trim() || "--"),
+      element("td", labels[row.state], row.state === "confirmed" ? "pass" : "hold"));
+    body.append(tr);
+  }
+  if (!shown.length) {
+    const empty = body.insertRow();
+    empty.append(...["--","--","--"].map(value => element("td", value)));
+  }
+  const pages = Math.ceil(entries.length / pageSize);
+  el("paging").hidden = pages < 2;
+  el("prev").disabled = page === 0;
+  el("next").disabled = page + 1 >= pages;
+  el("page").textContent = (page + 1) + " / " + pages;
+}
+el("prev").onclick = () => { page--; drawPage(); };
+el("next").onclick = () => { page++; drawPage(); };
+function render(rows) {
+  entries = rows;
+  page = 0;
+  el("origin").textContent = (rows === examples ? "内置模拟" : "本地日志") + " · 按记录计数";
+  el("status").textContent = rows.length ? "" : "已载入空数组。";
+  const counts = {confirmed:0,handoff:0,unconfirmed:0};
+  for (const row of rows) counts[row.state]++;
+  const metrics = el("metrics");
+  metrics.replaceChildren();
+  for (const [name, total] of Object.entries({total:rows.length, ...counts})) {
+    const tile = element("div", labels[name] || "总记录");
+    tile.append(element("strong", String(total)));
+    metrics.append(tile);
+  }
+  drawPage();
+}
+async function load(files) {
+  const request = ++revision;
+  let message = "请选择一个脱敏 JSON 文件。";
+  try {
+    if (files.length !== 1) throw Error();
+    message = "文件超过 2 MiB 上限，请缩小后重试。";
+    if (files[0].size > maxFileBytes) throw Error();
+    message = "文件读取失败或 JSON 损坏。";
+    const text = await files[0].text();
+    if (request !== revision) return;
+    const rows = JSON.parse(text);
+    message = "请使用不超过 5000 条的数组。";
+    if (!Array.isArray(rows) || rows.length > 5000) throw Error();
+    const bad = rows.findIndex(row => !valid(row));
+    if (bad >= 0) {
+      message = "第 " + (bad + 1) + " 条记录不符合格式。";
+      throw Error();
+    }
+    render(rows);
+  } catch {
+    if (request === revision) el("status").textContent = message + " 原看板已保留。";
+  }
+}
+el("choose").onclick = () => el("file").click();
+el("file").onchange = event => {
+  load(event.target.files);
+  event.target.value = "";
+};
+el("reset").onclick = () => { revision++; render(examples); };
+const drop = el("drop");
+window.ondragover = event => event.preventDefault();
+window.ondrop = event => {
+  event.preventDefault();
+  drop.classList.remove("active");
+  load(event.dataTransfer.files);
+};
+drop.ondragover = () => drop.classList.add("active");
+drop.ondragleave = () => drop.classList.remove("active");
+render(examples);
+</script>
+</body>
+</html>

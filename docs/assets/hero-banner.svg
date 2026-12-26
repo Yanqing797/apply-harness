@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img">
+<title>Apply Harness · 网申有变，回执为准</title><desc>同岗防重、人工接力、离线可验。</desc>
+<defs>
+<linearGradient id="sky" x2="1" y2="0.35"><stop stop-color="#f6f9ff"/><stop offset="1" stop-color="#e6efff"/></linearGradient>
+<linearGradient id="blue" x2="0.8" y2="1"><stop stop-color="#62abff"/><stop offset="1" stop-color="#1744cf"/></linearGradient>
+<linearGradient id="glass" x2="0.8" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d0e8ff" stop-opacity=".85"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="1198" height="428" rx="32" fill="url(#sky)" stroke="#cedcf4"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="64" y="86" font-size="26" font-weight="600" fill="#124fc0" text-anchor="start">Apply Harness   /   v0.1</text>
+<text x="60" y="185" font-size="60" font-weight="700" fill="#102244" text-anchor="start">网申有变，回执为准。</text>
+<text x="64" y="250" font-size="28" font-weight="500" fill="#425571" text-anchor="start">让模型适应表单，把提交决定留给本人。</text>
+<rect x="64" y="306" width="156" height="52" rx="26" fill="#fff" stroke="#d7e1ef"/>
+<circle cx="89" cy="332" r="6" fill="#124fc0"/>
+<text x="108" y="340" font-size="22" font-weight="500" fill="#102244" text-anchor="start">同岗防重</text>
+<rect x="238" y="306" width="156" height="52" rx="26" fill="#fff" stroke="#d7e1ef"/>
+<circle cx="263" cy="332" r="6" fill="#974408"/>
+<text x="282" y="340" font-size="22" font-weight="500" fill="#102244" text-anchor="start">人工接力</text>
+<rect x="412" y="306" width="156" height="52" rx="26" fill="#fff" stroke="#d7e1ef"/>
+<circle cx="437" cy="332" r="6" fill="#006751"/>
+<text x="456" y="340" font-size="22" font-weight="500" fill="#102244" text-anchor="start">离线可验</text>
+<g transform="translate(904 218) rotate(-12)">
+<ellipse cx="0" cy="0" rx="218" ry="160" fill="none" stroke="#c3d9ff" stroke-width="1.5"/>
+<ellipse cx="0" cy="0" rx="234" ry="176" fill="none" stroke="#c3d9ff" stroke-width="1.5"/>
+<ellipse cx="0" cy="0" rx="250" ry="192" fill="none" stroke="#c3d9ff" stroke-width="1.5"/>
+<rect x="-128" y="-152" width="227" height="272" rx="28" fill="url(#blue)" stroke="#649bfa"/>
+</g>
+<g transform="translate(920 215) rotate(8)">
+<rect x="-108" y="-140" width="228" height="276" rx="28" fill="#96c4ff" stroke="#c0e3ff"/>
+</g>
+<g transform="translate(893 227) rotate(-4)">
+<rect x="-118" y="-134" width="238" height="276" rx="28" fill="url(#glass)" stroke="#fff"/>
+<circle cx="-72" cy="-86" r="16" fill="url(#blue)"/>
+<path d="M-37 -86 H47" fill="none" stroke="#102244" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-78 -32 H68" fill="none" stroke="#9eb9dc" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-78 2 H32" fill="none" stroke="#9eb9dc" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-78 36 H60" fill="none" stroke="#9eb9dc" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-78 70 H0" fill="none" stroke="#9eb9dc" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="1018" cy="301" r="65" fill="#fff"/>
+<circle cx="1018" cy="301" r="59" fill="url(#blue)"/>
+<path d="M990 301 l19 19 38 -41" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1071 67 v36 M1053 85 h36" fill="none" stroke="#629bff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="733" cy="315" r="9" fill="#89baff"/>
+</g></svg>

@@ -1,0 +1,5 @@
+{"jobs":[
+  {"unit":"Example A","title":"Example Role A","url":"https://jobs.example.com/positions/demo-a"},
+  {"unit":"Example B","title":"Example Role B","url":"https://jobs.example.com/positions/demo-b"},
+  {"unit":"Example C","title":"Example Role C","url":"https://jobs.example.com/positions/demo-c"}
+]}

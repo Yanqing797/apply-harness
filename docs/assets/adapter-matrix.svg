@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 558" width="1200" height="558" role="img">
+<title>模型与浏览器解耦</title><desc>可替换字段提议端，提交能力独立。真实站点和多模态核图均未启用。</desc>
+<defs>
+<linearGradient id="sky" x2="1" y2="0.35"><stop stop-color="#f6f9ff"/><stop offset="1" stop-color="#e6efff"/></linearGradient>
+<linearGradient id="blue" x2="0.8" y2="1"><stop stop-color="#62abff"/><stop offset="1" stop-color="#1744cf"/></linearGradient>
+<linearGradient id="glass" x2="0.8" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d0e8ff" stop-opacity=".85"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="1198" height="556" rx="32" fill="url(#sky)" stroke="#cedcf4"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="48" y="70" font-size="32" font-weight="600" fill="#124fc0" text-anchor="start">03</text>
+<text x="120" y="70" font-size="34" font-weight="600" fill="#102244" text-anchor="start">适配器矩阵</text>
+<text x="940" y="67" font-size="22" font-weight="500" fill="#425571" text-anchor="start">接口与实现范围</text>
+<rect x="48" y="108" width="1104" height="354" rx="24" fill="#fff" stroke="#d7e1ef"/>
+<text x="80" y="157" font-size="23" font-weight="500" fill="#425571" text-anchor="start">能力</text>
+<text x="285" y="157" font-size="23" font-weight="500" fill="#425571" text-anchor="start">离线实现</text>
+<text x="526" y="157" font-size="23" font-weight="500" fill="#425571" text-anchor="start">可扩展方向</text>
+<text x="910" y="157" font-size="23" font-weight="500" fill="#425571" text-anchor="start">权限上限</text>
+<path d="M80 180 H1120" fill="none" stroke="#dce4f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="224" font-size="24" font-weight="600" fill="#102244" text-anchor="start">字段映射</text>
+<text x="285" y="224" font-size="22" font-weight="500" fill="#006751" text-anchor="start">固定模拟建议</text>
+<text x="526" y="224" font-size="22" font-weight="500" fill="#425571" text-anchor="start">OpenAI 兼容接口 / 本地模型</text>
+<text x="910" y="224" font-size="22" font-weight="500" fill="#124fc0" text-anchor="start">仅提议字段引用</text>
+<path d="M80 248 H1120" fill="none" stroke="#dce4f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="292" font-size="24" font-weight="600" fill="#102244" text-anchor="start">浏览器执行</text>
+<text x="285" y="292" font-size="22" font-weight="500" fill="#006751" text-anchor="start">内存页面</text>
+<text x="526" y="292" font-size="22" font-weight="500" fill="#425571" text-anchor="start">经审查的浏览器适配器</text>
+<text x="910" y="292" font-size="22" font-weight="500" fill="#124fc0" text-anchor="start">观察、填表、读回执</text>
+<path d="M80 316 H1120" fill="none" stroke="#dce4f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="360" font-size="24" font-weight="600" fill="#102244" text-anchor="start">视觉复核</text>
+<text x="285" y="360" font-size="22" font-weight="500" fill="#006751" text-anchor="start">可见性与摘要</text>
+<text x="526" y="360" font-size="22" font-weight="500" fill="#425571" text-anchor="start">独立多模态核图模块</text>
+<text x="910" y="360" font-size="22" font-weight="500" fill="#124fc0" text-anchor="start">提示差异</text>
+<path d="M80 384 H1120" fill="none" stroke="#dce4f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="428" font-size="24" font-weight="600" fill="#102244" text-anchor="start">提交端口</text>
+<text x="285" y="428" font-size="22" font-weight="500" fill="#006751" text-anchor="start">模拟授权</text>
+<text x="526" y="428" font-size="22" font-weight="500" fill="#425571" text-anchor="start">独立审核后方可接入</text>
+<text x="910" y="428" font-size="22" font-weight="500" fill="#124fc0" text-anchor="start">本人逐岗授权一次</text>
+<text x="52" y="517" font-size="23" font-weight="500" fill="#425571" text-anchor="start">v0.1 仅启用 Mock。模型、浏览器和核图模块均无权签发提交许可。</text>
+</g></svg>

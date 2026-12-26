@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 548" width="1200" height="548" role="img">
+<title>人工接力与待核锁定</title><desc>提交前遇到滑块由本人接管，恢复后重新核查。动作后断线仅可只读查证。</desc>
+<defs>
+<linearGradient id="sky" x2="1" y2="0.35"><stop stop-color="#f6f9ff"/><stop offset="1" stop-color="#e6efff"/></linearGradient>
+<linearGradient id="blue" x2="0.8" y2="1"><stop stop-color="#62abff"/><stop offset="1" stop-color="#1744cf"/></linearGradient>
+<linearGradient id="glass" x2="0.8" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d0e8ff" stop-opacity=".85"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="1198" height="546" rx="32" fill="url(#sky)" stroke="#cedcf4"/>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="48" y="70" font-size="32" font-weight="600" fill="#124fc0" text-anchor="start">02</text>
+<text x="120" y="70" font-size="34" font-weight="600" fill="#102244" text-anchor="start">遇到验证，先分清时点</text>
+<text x="940" y="67" font-size="22" font-weight="500" fill="#425571" text-anchor="start">岗位生命周期</text>
+<rect x="48" y="114" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="72" y="157" font-size="26" font-weight="600" fill="#124fc0" text-anchor="start">排队认领</text>
+<text x="72" y="195" font-size="21" font-weight="500" fill="#425571" text-anchor="start">核来源与台账</text>
+<rect x="336" y="114" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="360" y="157" font-size="26" font-weight="600" fill="#124fc0" text-anchor="start">填表复核</text>
+<text x="360" y="195" font-size="21" font-weight="500" fill="#425571" text-anchor="start">草稿与页面版本</text>
+<rect x="624" y="114" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="648" y="157" font-size="26" font-weight="600" fill="#124fc0" text-anchor="start">写入意图</text>
+<text x="648" y="195" font-size="21" font-weight="500" fill="#425571" text-anchor="start">一次授权与动作</text>
+<rect x="912" y="114" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="936" y="157" font-size="26" font-weight="600" fill="#124fc0" text-anchor="start">核验回执</text>
+<text x="936" y="195" font-size="21" font-weight="500" fill="#425571" text-anchor="start">比对岗位与结果</text>
+<path d="M292 168 H326 m-9 -8 l9 8 -9 8" fill="none" stroke="#124fc0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 168 H614 m-9 -8 l9 8 -9 8" fill="none" stroke="#124fc0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M868 168 H902 m-9 -8 l9 8 -9 8" fill="none" stroke="#124fc0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M456 222 V304 m-8 -9 l8 9 8 -9" fill="none" stroke="#974408" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="477" y="272" font-size="21" font-weight="500" fill="#974408" text-anchor="start">动作前</text>
+<path d="M1032 222 V304 m-8 -9 l8 9 8 -9" fill="none" stroke="#006751" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1054" y="272" font-size="21" font-weight="500" fill="#006751" text-anchor="start">匹配</text>
+<path d="M940 222 V260 H748 V304 m-8 -9 l8 9 8 -9" fill="none" stroke="#974408" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="775" y="292" font-size="21" font-weight="500" fill="#974408" text-anchor="start">缺证或断线</text>
+<rect x="336" y="314" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="360" y="357" font-size="26" font-weight="600" fill="#974408" text-anchor="start">人工接力</text>
+<text x="360" y="395" font-size="21" font-weight="500" fill="#425571" text-anchor="start">留存草稿字段</text>
+<rect x="48" y="314" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="72" y="357" font-size="26" font-weight="600" fill="#974408" text-anchor="start">恢复续跑</text>
+<text x="72" y="395" font-size="21" font-weight="500" fill="#425571" text-anchor="start">本人完成滑块验证</text>
+<path d="M336 368 H296 m9 -8 l-9 8 9 8" fill="none" stroke="#974408" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M168 314 V232 m-8 9 l8 -9 8 9" fill="none" stroke="#974408" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="188" y="272" font-size="21" font-weight="500" fill="#974408" text-anchor="start">重新核查</text>
+<rect x="624" y="314" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="648" y="357" font-size="26" font-weight="600" fill="#974408" text-anchor="start">待核锁定</text>
+<text x="648" y="395" font-size="21" font-weight="500" fill="#425571" text-anchor="start">只读查证，禁重试</text>
+<rect x="912" y="314" width="240" height="108" rx="20" fill="#fff" stroke="#d7e1ef"/>
+<text x="936" y="357" font-size="26" font-weight="600" fill="#006751" text-anchor="start">已确认</text>
+<text x="936" y="395" font-size="21" font-weight="500" fill="#425571" text-anchor="start">留存回执证据</text>
+<path d="M744 422 V468 H1032 V432 m-8 9 l8 -9 8 9" fill="none" stroke="#006751" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="785" y="505" font-size="22" font-weight="500" fill="#006751" text-anchor="start">补获有效回执</text>
+<text x="48" y="488" font-size="22" font-weight="500" fill="#425571" text-anchor="start">若草稿保存失败，交接时明确标记。</text>
+</g></svg>

@@ -1,0 +1,44 @@
+name: "Offline checks"
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.14"]
+        mask: ["022", "077"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest==8.4.2
+      - name: Test, simulate and inspect public sources
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+          MASK: ${{ matrix.mask }}
+        run: |
+          umask "$MASK"
+          python -B -W error -m pytest -q -p no:cacheprovider
+          python -B -m apply_harness demo --dry-run
+          python -B -m apply_harness demo
+          marker="$(python -B -c 'import secrets; print("fixture-" + secrets.token_hex(12))')"
+          APPLY_AUDIT_WORDS="$marker" python -B scripts/privacy_audit.py --worktree --index
+          fixture="$(mktemp -d)"
+          trap 'rm -rf -- "$fixture"' EXIT
+          git init -q --template= "$fixture"
+          printf '%s\n' "$marker" > "$fixture/sample"
+          if report="$(APPLY_AUDIT_WORDS="$marker" python -B scripts/privacy_audit.py --worktree --repo "$fixture")"; then
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+          printf '%s\n' "$report" | grep -q '^P00 worktree '
+          echo 'Synthetic detection verified'

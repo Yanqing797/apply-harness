@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="28" viewBox="0 0 144 28" role="img">
+<title>Zero-PII Verified</title>
+<rect width="144" height="28" rx="14" fill="#006751"/>
+<path d="M10 14l4 4 7-8" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="28" y="19" font-size="13" font-weight="500" font-family="system-ui, sans-serif" fill="#fff">Zero-PII Verified</text>
+</svg>
