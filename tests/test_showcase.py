@@ -1,9 +1,12 @@
 """Offline regressions for the public example, its documentation and export."""
 from contextlib import redirect_stdout
+import gzip
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -14,7 +17,7 @@ import xml.etree.ElementTree as ET
 from apply_harness.cli import main
 from apply_harness.policy import plan
 from apply_harness.types import load_jobs
-from scripts.privacy_audit import Audit, FILES, SVG_NS, static_svg
+from scripts.privacy_audit import Audit, FILES, SVG_NS, canonical_tar, static_svg
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "config/jobs.example.json"
@@ -78,15 +81,23 @@ class ImportTests(unittest.TestCase):
     def run_board(self, scenario):
         # Execute the page's own board, including the input and drop handlers.
         page = (SHOW / "index.html").read_text(encoding="utf-8")
-        board = page[page.index("const examples = "):page.index("</script>")]
+        start = page.index("const examples = ")
+        board = page[start:page.index("</script>", start)]
         setup = """
         const assert = require("assert");
-        const window = {}, nodes = {};
+        const nodes = {};
         const element = () => ({
             append() {}, replaceChildren() {}, insertRow: element,
+            style: {}, setAttribute() {}, dataset: {},
             classList: {add() {}, remove() {}}
         });
         const el = id => nodes[id] ??= element();
+        const performance = {now: () => 0};
+        const requestAnimationFrame = cb => 0, cancelAnimationFrame = () => {};
+        const matchMedia = () => ({matches: false});
+        const document = {documentElement: {dataset: {}}, createElement: element,
+                          getElementById: el, querySelector: () => element()};
+        const window = {document, performance, requestAnimationFrame, cancelAnimationFrame, matchMedia};
         const message = () => el("status").textContent;
         const sample = () => '[{"id":"new","state":"confirmed"}]';
         const limit = 2 * 1024 * 1024;
@@ -142,9 +153,26 @@ class ImportTests(unittest.TestCase):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_ci_workflow_matrix_and_actions(self):
+        flow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ${{ matrix.os }}", flow)
+        self.assertIn("fail-fast: false", flow)
+        self.assertIn("python-version: ${{ matrix.python }}", flow)
+        self.assertIn("MASK: ${{ matrix.mask }}", flow)
+        self.assertIn('umask "$MASK"', flow)
+        matrix = flow.split("include:", 1)[1].split("steps:", 1)[0]
+        rows = re.findall(r'(?m)^ *- os: (\S+)\s+python: "([\d.]+)"\s+mask: "(\d+)"', matrix)
+        versions = [("ubuntu-22.04", "3.9"), ("ubuntu-latest", "3.11"), ("ubuntu-latest", "3.14")]
+        self.assertCountEqual(rows, [(os_name, version, mask) for os_name, version in versions
+                                     for mask in ("022", "077")])
+        for action in ("checkout", "setup-python"):
+            majors = re.findall(r"uses: actions/" + action + r"@v(\d+)\b", flow)
+            self.assertTrue(majors and all(int(major) >= 6 for major in majors), action)
+
     def test_links(self):
         for name in ("README.md", "README.en.md", "README_ZH.md"):
             page = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(page, r"(?i)https?://|\bgithub\.io\b", name)
             links = re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', page)
             targets = {markdown or html for markdown, html in links}
             self.assertTrue(("README.en.md" if name == "README.md" else "README.md") in targets, name)
@@ -216,11 +244,65 @@ class AuditTests(unittest.TestCase):
             self.assertTrue("P00 worktree" in output.getvalue(), name)
 
     def test_html_encoded_contact_and_script_text(self):
-        for raw in (b"unit&#64;hidden" + b".invalid", b'<script>\nconst t = "hidden' + b'.museum";\n</script>'):
+        host = "hidden" + ".museum"
+        cases = [
+            "unit&#64;hidden" + ".invalid",
+            '<script src="' + host + '"></script>',
+            '<script data-label="' + host + '">\n</script>',
+            '<script>const t = "' + host + '";</script>',
+        ]
+        for body in (
+            "HOST", 'const t = "HOST";', "const t = 'HOST';", r'const t = "quoted \" HOST";',
+            "// HOST", "/*\nHOST\n*/", "/*\nsee HOST\n*/", "const t = `label: ${x} HOST`;",
+            "const t = `label:\nsee HOST\n`;", "const t = `label: ${'HOST'}`;",
+            "const x = hidden" + ".com;", "const x = HOST + 'oops", 'const x = HOST + "oops',
+            'const x = "hidden&#46;museum";', 'const x = "hidden' + '%2emuseum";',
+        ):
+            cases.append("<script>\n" + body.replace("HOST", host) + "\n</script>")
+        for index, raw in enumerate(cases):
             audit = Audit(self.repo)
             with redirect_stdout(StringIO()) as output:
-                audit.entry("index.html", raw, "index")
-            self.assertTrue("P05 index" in output.getvalue(), "Expected P05")
+                audit.entry("index.html", raw.encode(), "index")
+            self.assertIn("P05 index", output.getvalue(), index)
+
+    def test_script_members_are_code(self):
+        body = ("const dt = Math" + ".min(0.05, performance" + ".now());\n"
+                "const t = `label: ${scenario" + ".steps}`;\n"
+                "el" + ".classList" + ".add('on'); ctx" + ".lineTo(0, 1);")
+        audit = Audit(self.repo)
+        with redirect_stdout(StringIO()) as output:
+            audit.entry("index.html", ("<script>\n" + body + "\n</script>").encode(), "index")
+        self.assertEqual(audit.hits, 0, output.getvalue())
+
+    def test_current_tree_anonymous_release_dry_run(self):
+        with TemporaryDirectory() as directory:
+            repo = Path(directory) / "snapshot"
+            archive = Path(directory) / "source.tar.gz"
+            env = dict(PATH=os.environ["PATH"], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            for role in ("AUTHOR", "COMMITTER"):
+                env["GIT_" + role + "_NAME"] = "Apply Harness Contributors"
+                env["GIT_" + role + "_EMAIL"] = "contributors@example.com"
+                env["GIT_" + role + "_DATE"] = "@1700000000 +0000"
+            repo.mkdir()
+            files = {name: (ROOT / name).read_bytes() for name in FILES}
+            for name, data in files.items():
+                target = repo / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            for args in (["init", "-q", "--template=", "-b", "main"], ["add", "-f", "."],
+                         ["commit", "-qm", "Snapshot"]):
+                subprocess.run(["git", *args], cwd=repo, env=env, check=True)
+            with archive.open("wb") as stream:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as zipped:
+                    zipped.write(canonical_tar(files))
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(ROOT / "scripts/privacy_audit.py"),
+                 "--release", "--repo", str(repo), "--artifact", str(archive)],
+                env=dict(PATH=os.environ["PATH"], APPLY_AUDIT_WORDS=secrets.token_hex(12)),
+                cwd=directory, text=True, capture_output=True, timeout=60)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertRegex(result.stdout, r"^S00 total [1-9]\d* 0\n$")
 
     def test_reject_active_svg(self):
         for extra in ("<script/>", "<image/>", "<g onload='x'/>", "<path fill='url(x)'/>"):

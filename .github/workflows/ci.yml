@@ -5,18 +5,35 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.14"]
-        mask: ["022", "077"]
+        include:
+          - os: ubuntu-22.04
+            python: "3.9"
+            mask: "022"
+          - os: ubuntu-22.04
+            python: "3.9"
+            mask: "077"
+          - os: ubuntu-latest
+            python: "3.11"
+            mask: "022"
+          - os: ubuntu-latest
+            python: "3.11"
+            mask: "077"
+          - os: ubuntu-latest
+            python: "3.14"
+            mask: "022"
+          - os: ubuntu-latest
+            python: "3.14"
+            mask: "077"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 1
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install pytest==8.4.2

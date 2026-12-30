@@ -1,280 +1,1415 @@
 <!doctype html>
-<html lang="zh-CN" data-ds="apple">
+<html lang="zh-CN" data-ds="apple" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Apply Harness · 网申路径实验室</title>
+<title>Apply Harness · 离线四故障交互沙盒</title>
 <style>
 :root {
-  color-scheme:light;
-  --bg:#f5f5f7; --paper:#fff; --ink:#17213a; --muted:#46536a; --line:#d9dee9;
-  --glass:rgba(255,255,255,.76); --soft:#e9f0ff; --blue:#114ebd;
-  --ok:#006650; --warn:#934000; --hover:rgba(10,43,99,.06); --focus:#076adb;
-  --space:24px; --gap:16px; --tight:8px; --radius:28px;
-  --effect:200ms cubic-bezier(.34,.80,.34,1);
-  --move:350ms cubic-bezier(.38,1.21,.22,1);
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --paper: #ffffff;
+  --paper-sub: #f6f8fb;
+  --paper-tint: #eef3fb;
+  --ink: #111827;
+  --muted: #4b576d;
+  --line: #e2e7f0;
+  --line-strong: #c8d2e4;
+  --glass: rgba(255, 255, 255, 0.80);
+  --specular: rgba(255, 255, 255, 0.94);
+  --soft: #ebf2ff;
+  --soft-line: #d4e3ff;
+  --blue: #0b57d0;
+  --blue-hover: #0842a0;
+  --ok: #047857;
+  --ok-bg: #e7f8f1;
+  --warn: #a14b06;
+  --warn-bg: #fef4df;
+  --danger: #be123c;
+  --danger-bg: #fdecef;
+  --hover: rgba(15, 35, 72, 0.055);
+  --pill-bg: rgba(15, 35, 72, 0.055);
+  --focus: #0b57d0;
+  --shadow-nav: 0 10px 30px rgba(15, 30, 62, 0.07), 0 1px 2px rgba(15, 30, 62, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 30, 62, 0.035), 0 10px 28px rgba(15, 30, 62, 0.04);
+  --shadow-thumb: 0 2px 8px rgba(15, 30, 62, 0.10), 0 1px 2px rgba(15, 30, 62, 0.06);
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --ease-decel: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-micro: cubic-bezier(0.2, 0.9, 0.25, 1.04);
 }
-[data-theme=dark] {
-  color-scheme:dark;
-  --bg:#101216; --paper:#1c2029; --ink:#f5f7ff; --muted:#c0c8d8; --line:#424a60;
-  --glass:rgba(39,44,56,.84); --soft:#253655; --blue:#a0c5ff;
-  --ok:#82dfbe; --warn:#ffbc81; --hover:rgba(255,255,255,.07); --focus:#88beff;
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0f15;
+  --paper: #141923;
+  --paper-sub: #1b2231;
+  --paper-tint: #20293b;
+  --ink: #f4f7fd;
+  --muted: #bac6da;
+  --line: #283246;
+  --line-strong: #3b4965;
+  --glass: rgba(22, 28, 40, 0.84);
+  --specular: rgba(255, 255, 255, 0.20);
+  --soft: #1a2a47;
+  --soft-line: #2c4674;
+  --blue: #82b8ff;
+  --blue-hover: #a2cbff;
+  --ok: #3ee2a8;
+  --ok-bg: rgba(16, 185, 129, 0.16);
+  --warn: #fcc747;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --danger: #ff7e92;
+  --danger-bg: rgba(244, 63, 94, 0.16);
+  --hover: rgba(255, 255, 255, 0.08);
+  --pill-bg: rgba(255, 255, 255, 0.07);
+  --focus: #8bc0ff;
+  --shadow-nav: 0 12px 32px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 14px 36px rgba(0, 0, 0, 0.26);
+  --shadow-thumb: 0 2px 10px rgba(0, 0, 0, 0.38);
 }
-* { box-sizing:border-box }
-body { margin:0; background:var(--bg); color:var(--ink); font:14px/22px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums }
-main,nav,footer { width:min(1120px,100% - 48px); margin-inline:auto }
-nav,.actions,.brand,.split,.switch,button,a,.row { display:flex; align-items:center; gap:var(--tight) }
-nav { position:sticky; top:16px; z-index:2; margin-top:16px; padding:6px 8px 6px 20px; background:var(--glass); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border:1px solid var(--line); border-radius:40px; box-shadow:0 8px 32px #1336630d }
-.brand { margin-right:auto; font-size:16px }
-.brand svg { color:var(--blue) }
-button,a,.brand { font-weight:500 }
-button,a { background:none; color:inherit; border:none; font-family:inherit; font-size:14px; line-height:22px; min-width:48px; min-height:48px; padding:8px 16px; justify-content:center; border-radius:24px; text-decoration:none; cursor:pointer; transition:background-color var(--effect),color var(--effect) }
-button:hover,a:hover { background:var(--hover) }
-:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
-[aria-pressed=true],.primary { background:var(--blue); color:var(--paper) }
-[aria-pressed=true]:hover,.primary:hover { background:color-mix(in srgb,var(--blue) 94%,var(--ink)) }
-#theme { color:var(--ink); padding:8px; background:var(--hover) }
-.hero { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:var(--space); padding-block:64px }
-.hero svg { width:100%; display:block }
-h1,h2,h3,p,pre { margin:0 }
-h1 { font-size:clamp(38px,5vw,68px); line-height:calc(1em + 8px); font-weight:600; letter-spacing:-.04em; margin:16px 0 24px }
-em { color:var(--blue); font-style:normal }
-p { color:var(--muted) }
-.lead { font-size:16px; line-height:24px; max-width:27em }
-.eyebrow { color:var(--blue); font-weight:500 }
-.actions { flex-wrap:wrap; margin-top:24px }
-.primary { padding-inline:24px }
-section { scroll-margin-top:104px; margin-bottom:64px }
-h2 { font-size:30px; line-height:38px; letter-spacing:-.02em; font-weight:600 }
-h3 { font-size:16px; line-height:24px; font-weight:500 }
-.split { justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px }
-.switch { padding:4px; background:var(--hover); border-radius:32px; gap:0 }
-.panel { background:var(--paper); border-radius:var(--radius); padding:32px; border:1px solid var(--line) }
-.row { display:grid; grid-template-columns:112px repeat(4,minmax(0,1fr)); gap:20px }
-.row+.row { border-top:1px solid var(--line); padding-top:24px; margin-top:24px }
-.node { position:relative; display:grid; gap:8px; align-content:start; min-height:80px }
-.node:before { content:""; border-radius:50%; width:12px; height:12px; background:currentColor; margin-block:4px }
-.node:not(:last-child):after { position:absolute; content:""; left:20px; right:0; top:9px; border-top:2px solid var(--line) }
-.node b { font-weight:500 }
-.node span { color:var(--muted) }
-.pass { color:var(--ok) } .hold { color:var(--warn) } .wait { color:var(--muted) }
-.explain { display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:space-between; margin-top:24px; padding:16px 20px; background:var(--soft); border-radius:12px }
-.explain p { color:var(--ink); flex:1 1 240px }
-[hidden] { display:none }
-pre,code { font:14px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums slashed-zero; font-variant-ligatures:none; white-space:pre-wrap; overflow-wrap:anywhere }
-pre { color:var(--blue) }
-.proof { display:grid; gap:24px; grid-template-columns:1fr 1fr; align-items:center }
-.proof p { line-height:1.65; max-width:28em }
-.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-block:24px }
-.metrics div { display:grid; gap:8px; font-weight:500 }
-.metrics strong { font-size:30px; line-height:38px }
-table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left }
-th,td { padding:12px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
-th { color:var(--muted); font-weight:500 }
-td:last-child,th:last-child { white-space:nowrap; text-align:right; width:88px }
-td:first-child { font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums slashed-zero; font-variant-ligatures:none }
-#drop { border:1px dashed var(--blue); padding:16px; border-radius:12px; display:flex; align-items:center; flex-wrap:wrap; gap:8px }
-#drop p { margin-right:auto }
-[id=drop].active { background:var(--soft) }
-#status { margin-top:16px }
-details { margin-top:24px; color:var(--muted) }
-summary { cursor:pointer; min-height:48px; padding-block:12px }
-details p { margin-block:8px }
-footer { padding:0 0 48px; color:var(--muted) }
-@keyframes fade { from { filter:opacity(.4) } to { filter:opacity(1) } }
-.node,pre { animation:fade var(--effect) }
-#stamp { transform-origin:340px 276px; transition:transform var(--move) }
-.hero svg:hover #stamp { transform:rotate(-8deg) scale(1.05) }
-@media(max-width:860px) {
- .row { grid-template-columns:repeat(4,minmax(0,1fr)) }
- .row h3 { grid-column:1/-1 }
- .panel { padding:20px; border-radius:20px }
- .hero { padding-block:48px }
- .proof { grid-template-columns:1fr }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms var(--ease-decel), color 220ms var(--ease-decel);
 }
-@media(max-width:660px) {
- main,nav,footer { width:calc(100% - 32px) }
- nav { gap:0; padding-left:12px; top:8px }
- nav a { padding-inline:8px }
- nav a[href="#proof"] { display:none }
- .brand { font-size:14px; gap:4px }
- .hero { grid-template-columns:1fr; padding:48px 4px 32px; gap:16px }
- .hero svg { max-width:300px; margin:auto }
- h1 { font-size:38px; line-height:46px }
- .switch { width:100% }
- .switch button { flex:1; padding-inline:4px }
- .panel { padding:16px }
- .tracks { display:grid; grid-template-columns:1fr 1fr; gap:12px }
- .row { display:flex; flex-direction:column; align-items:stretch; gap:16px }
- .row+.row { border:0; margin:0; padding:0 }
- .node { min-height:80px; padding-left:20px; gap:4px }
- .node:before { position:absolute; top:2px; width:10px; height:10px }
- .node:not(:last-child):after { width:2px; left:4px; top:24px; bottom:-12px; background:var(--line); border:0 }
- .metrics { grid-template-columns:1fr 1fr }
- section { margin-bottom:48px }
+main, nav, footer {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
 }
-@media(max-width:360px) { nav a[href="#sim"] { display:none } }
-@media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
+h1, h2, h3, h4, p, pre, ul { margin: 0; }
+p { color: var(--muted); }
+
+/* Floating translucent nav with subtle Apple top-edge specular bevel */
+nav {
+  position: sticky;
+  top: 16px;
+  z-index: 10;
+  margin-top: 16px;
+  padding: 6px 8px 6px 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-nav), inset 0 1px 0 var(--specular);
+}
+.brand {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.nav-link, .btn, .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-decel), color 180ms var(--ease-decel), transform 180ms var(--ease-micro);
+}
+.nav-link { color: var(--muted); }
+.btn:active, .icon-btn:active {
+  transform: scale(0.97);
+  transition-duration: 85ms;
+}
+.btn-primary {
+  background: var(--blue);
+  color: var(--paper);
+  padding-inline: 22px;
+  box-shadow: 0 2px 10px rgba(11, 87, 208, 0.22);
+}
+.btn-subtle {
+  background: var(--pill-bg);
+  color: var(--ink);
+  padding-inline: 18px;
+}
+.icon-btn {
+  padding: 8px;
+  background: var(--hover);
+  position: relative;
+  overflow: hidden;
+}
+.icon-glyph {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transition: opacity 180ms var(--ease-decel), transform 220ms var(--ease-decel), filter 180ms var(--ease-decel);
+}
+[data-theme="light"] .glyph-sun { opacity: .999; transform: scale(1) rotate(0deg); filter: blur(0px); }
+[data-theme="light"] .glyph-moon { opacity: .001; transform: scale(0.84) rotate(-24deg); filter: blur(2px); }
+[data-theme="dark"] .glyph-sun { opacity: .001; transform: scale(0.84) rotate(24deg); filter: blur(2px); }
+[data-theme="dark"] .glyph-moon { opacity: .999; transform: scale(1) rotate(0deg); filter: blur(0px); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { background: var(--hover); color: var(--ink); }
+  .icon-btn:hover { background: var(--line); }
+  .btn-subtle:hover { background: var(--paper-sub); border-color: var(--line-strong); }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .hero-art:hover #stamp { transform: rotate(-7deg) scale(1.045); }
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: 36px;
+  padding-block: 56px 64px;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--blue);
+}
+h1 {
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin: 14px 0 20px;
+}
+em { color: var(--blue); font-style: normal; }
+.lead {
+  font-size: 16px;
+  line-height: 1.68;
+  max-width: 34em;
+  color: var(--muted);
+}
+.hero-specs {
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.hero-art { width: 100%; display: block; }
+#stamp {
+  transform-origin: 346px 268px;
+  transition: transform 280ms var(--ease-decel);
+}
+
+/* Sections */
+section {
+  scroll-margin-top: 96px;
+  margin-bottom: 72px;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.section-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.section-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Shared sliding pill segmented control (pure GPU transform, zero layout prop transitions) */
+.seg {
+  position: relative;
+  display: grid;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  isolation: isolate;
+}
+.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  bottom: 4px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow-thumb);
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 240ms var(--ease-decel);
+}
+.seg-4 > .seg-thumb {
+  width: calc((100% - 8px) / 4);
+  transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+}
+.seg-3 > .seg-thumb {
+  width: calc((100% - 8px) / 3);
+  transform: translate3d(calc(var(--idx, 0) * 100%), 0, 0);
+}
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms var(--ease-decel), transform 180ms var(--ease-micro);
+}
+.seg-btn:active {
+  transform: scale(0.97);
+  transition-duration: 85ms;
+}
+.seg-btn[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Panels — tonal elevation without nested border clutter */
+.panel {
+  background: var(--paper);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Live high-DPI 60fps canvas rail */
+.canvas-shell {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--paper-sub);
+  padding: 16px 20px 12px;
+  margin-bottom: 24px;
+}
+.canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.canvas-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot-ok, .dot-warn, .dot-danger {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-ok { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-danger { background: var(--danger); }
+#rail-canvas {
+  width: 100%;
+  height: 132px;
+  display: block;
+}
+
+/* 2-Track comparison grid */
+.tracks {
+  display: grid;
+  gap: 20px;
+}
+.track-row {
+  display: grid;
+  grid-template-columns: 128px repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.track-row + .track-row {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.track-label {
+  display: grid;
+  gap: 4px;
+  padding-top: 4px;
+}
+.track-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.track-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.step-card {
+  position: relative;
+  background: var(--paper-sub);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  display: grid;
+  gap: 6px;
+  min-height: 98px;
+  align-content: start;
+  transition: background-color 200ms var(--ease-decel);
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.step-idx { color: var(--muted); }
+.step-badge {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.step-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.step-detail {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.tone-pass > .step-head > .step-badge { color: var(--ok); }
+.tone-hold { background: var(--warn-bg); }
+.tone-hold > .step-head > .step-badge { color: var(--warn); }
+.tone-fail { background: var(--danger-bg); }
+.tone-fail > .step-head > .step-badge { color: var(--danger); }
+.tone-ok-final { background: var(--ok-bg); }
+.tone-ok-final > .step-head > .step-badge { color: var(--ok); }
+.tone-wait { background: var(--paper-sub); }
+.tone-wait > .step-head > .step-badge { color: var(--muted); }
+
+/* Sandbox footer bar */
+.explain-bar {
+  margin-top: 22px;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.explain-copy {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 6px;
+}
+.invariant-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+}
+#tip {
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.explain-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.explain-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.explain-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Proof inspector */
+.proof-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+}
+.code-box {
+  background: var(--paper-sub);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  overflow-x: auto;
+}
+.code-box-mt {
+  margin-top: 10px;
+}
+.code-meta {
+  font-size: 12px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+pre, code {
+  font: 13.5px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre { color: var(--blue); }
+.proof-notes {
+  display: grid;
+  gap: 18px;
+}
+#meaning {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.check-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.check-item {
+  display: grid;
+  gap: 3px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.check-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.check-desc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Board / Ledger dashboard (dense table: zero overshoot) */
+#drop {
+  border: 1.5px dashed var(--line-strong);
+  background: var(--paper-sub);
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  transition: background-color 180ms var(--ease-decel), border-color 180ms var(--ease-decel);
+}
+#drop p { margin-right: auto; font-size: 13.5px; }
+[id="drop"][data-drag="true"], [id="drop"].active {
+  background: var(--soft);
+  border-color: var(--blue);
+}
+#status {
+  margin-top: 12px;
+  font-size: 13.5px;
+  min-height: 20px;
+  color: var(--warn);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 16px 22px;
+}
+.metric-tile {
+  background: var(--paper-sub);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.metric-tile strong {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.table-wrap {
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+th, td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+tbody tr:last-child td { border-bottom: 0; }
+th {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--paper-sub);
+}
+td:first-child {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600;
+}
+td:last-child, th:last-child {
+  white-space: nowrap;
+  text-align: right;
+  width: 112px;
+}
+.state-ok { color: var(--ok); font-weight: 600; }
+.state-hold { color: var(--warn); font-weight: 600; }
+#paging {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+[hidden] { display: none; }
+details {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  color: var(--ink);
+}
+.schema-note {
+  margin-block: 10px;
+  font-size: 13px;
+}
+footer {
+  padding: 0 0 48px;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-block: 36px 48px; gap: 24px; }
+  .hero-art { max-width: 380px; margin-inline: auto; }
+  .track-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .track-label { grid-column: 1 / -1; }
+  .proof-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  main, nav, footer { width: calc(100% - 28px); }
+  nav { top: 8px; padding: 5px 6px 5px 12px; gap: 2px; }
+  .brand { font-size: 14px; gap: 7px; }
+  .nav-link { padding-inline: 10px; font-size: 13px; min-width: 40px; }
+  .panel { padding: 18px; border-radius: 20px; }
+  .seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .seg-4 > .seg-thumb {
+    width: calc((100% - 8px) / 2);
+    height: calc((100% - 8px) / 2);
+    bottom: auto;
+    transform: translate3d(calc(var(--col, 0) * 100%), calc(var(--row, 0) * 100%), 0);
+  }
+  .seg-3 { width: 100%; }
+  .seg-btn { padding-inline: 8px; font-size: 13px; }
+  .track-row { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  section { margin-bottom: 48px; }
+}
+@media (max-width: 360px) {
+  .nav-link[href="#sim"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn:active, .icon-btn:active, .seg-btn:active { transform: none; scale: none; }
+  .hero-art:hover #stamp { transform: none; }
+  .seg-thumb { transition: opacity 140ms ease; }
+  .icon-glyph {
+    transition: opacity 140ms ease;
+    transform: none;
+    filter: none;
+  }
+  [data-theme="light"] .glyph-sun, [data-theme="dark"] .glyph-moon { transform: none; filter: none; }
+  [data-theme="light"] .glyph-moon, [data-theme="dark"] .glyph-sun { transform: none; filter: none; }
+}
 </style>
 </head>
 <body>
 <nav aria-label="主要导航">
-  <span class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="8" fill="currentColor"/><path d="M7 14l5 5 9-10" stroke="var(--paper)" stroke-width="2.5" fill="none"/></svg>Apply Harness</span>
-  <a href="#sim">模拟</a><a href="#proof">留档</a><a href="#board">看板</a>
-  <button id="theme" aria-label="切换日夜主题"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
+  <span class="brand">
+    <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="2" y="2" width="24" height="24" rx="8" fill="currentColor"/>
+      <path d="M8 14.5l4.2 4.2L20 10.5" stroke="var(--paper)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    Apply Harness
+  </span>
+  <a class="nav-link" href="#sim">沙盒</a>
+  <a class="nav-link" href="#proof">契约</a>
+  <a class="nav-link" href="#board">看板</a>
+  <button id="theme" class="icon-btn" type="button" aria-label="切换日夜主题">
+    <svg class="icon-glyph glyph-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </svg>
+    <svg class="icon-glyph glyph-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/>
+    </svg>
+  </button>
 </nav>
+
 <main>
-<header class="hero">
-  <div>
-    <p class="eyebrow">校招网申辅助框架　/　v0.1</p>
-    <h1>表单会变。<br><em>回执为准。</em></h1>
-    <p class="lead">模型建议怎么填，你决定是否提交。遇到验证就接手，断线后先查证，避免同一岗位重复投递。</p>
-    <div class="actions"><a class="primary" href="#sim">模拟一次断线 ↓</a><a href="#board">导入脱敏日志</a></div>
-  </div>
-  <svg viewBox="0 0 480 390" role="img" aria-label="叠放的模拟申请表与蓝色回执印章">
-    <defs>
-      <linearGradient id="sheet" x2=".8" y2="1"><stop stop-color="#78c5ff"/><stop offset="1" stop-color="#0e39c2"/></linearGradient>
-      <linearGradient id="face" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cce2ff"/></linearGradient>
-      <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#123992" flood-opacity=".18"/></filter>
-    </defs>
-    <g fill="none" stroke="var(--blue)" opacity=".19" transform="rotate(-19 240 195)">
-      <ellipse cx="240" cy="195" rx="237" ry="148"/><ellipse cx="240" cy="195" rx="222" ry="133"/><ellipse cx="240" cy="195" rx="207" ry="118"/>
-    </g>
-    <g filter="url(#shadow)">
-      <rect x="110" y="42" width="206" height="268" rx="26" fill="url(#sheet)" transform="rotate(-15 213 176)"/>
-      <rect x="159" y="47" width="206" height="268" rx="26" fill="#93c0fc" stroke="#cce2ff" transform="rotate(12 262 181)"/>
-      <g transform="rotate(-4 227 210)">
-        <rect x="120" y="72" width="214" height="276" rx="26" fill="url(#face)" stroke="white" stroke-width="2"/>
-        <circle cx="167" cy="118" r="16" fill="url(#sheet)"/>
-        <path d="M204 118h88" stroke="#183161" stroke-width="10" stroke-linecap="round"/>
-        <path d="M155 168h138 M155 204h97 M155 240h131 M155 276h76" stroke="#a1badf" stroke-width="10" stroke-linecap="round"/>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">校招网申辅助框架 · v0.1 离线交互沙盒</p>
+      <h1>表单会变。<br><em>回执为准。</em></h1>
+      <p class="lead">模型只建议已批准的字段引用，岗位身份、单次内存授权与回执核验由本地确定性规则把关。遇到验证交回本人，动作后断线只读查证，从源头杜绝重复投递。</p>
+      <p class="hero-specs">同岗别名防重 · 单次内存授权 · 零外部依赖 · 100% 离线可验</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#sim">进入四故障沙盒 ↓</a>
+        <a class="btn btn-subtle" href="#board">导入脱敏日志</a>
+      </div>
+    </div>
+
+    <svg class="hero-art" viewBox="0 0 480 380" role="img" aria-label="叠放的模拟表单与蓝色回执印章">
+      <defs>
+        <linearGradient id="sheet" x1="0" y1="0" x2="0.85" y2="1">
+          <stop stop-color="#60a5fa"/><stop offset="1" stop-color="#0b57d0"/>
+        </linearGradient>
+        <linearGradient id="face" x1="0" y1="0" x2="0.7" y2="1">
+          <stop stop-color="#ffffff"/><stop offset="1" stop-color="#dcebff"/>
+        </linearGradient>
+        <filter id="card-shadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0c2d6b" flood-opacity=".16"/>
+        </filter>
+      </defs>
+      <g fill="none" stroke="var(--blue)" opacity=".14" transform="rotate(-14 240 190)">
+        <ellipse cx="240" cy="190" rx="224" ry="138"/>
+        <ellipse cx="240" cy="190" rx="204" ry="118"/>
       </g>
-      <g id="stamp"><circle cx="340" cy="276" r="62" fill="url(#sheet)" stroke="#fff" stroke-width="6"/><path d="M312 277l19 18 39-42" stroke="white" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none"/></g>
-    </g>
-  </svg>
-</header>
-<section id="sim">
-  <div class="split"><h2>两头严管，中间放手</h2>
-    <div class="switch" id="cases" role="group" aria-label="模拟场景"><button>表单改版</button><button>滑块验证</button><button>提交断线</button></div>
-  </div>
-  <div class="panel" aria-live="polite">
-    <div class="tracks"><div class="row" id="fixed"></div><div class="row" id="guarded"></div></div>
-    <div class="explain"><p id="tip"></p><button class="primary" id="advance"></button></div>
-  </div>
-</section>
-<section id="proof">
-  <div class="split"><h2>什么算投递成功？</h2>
-    <div class="switch" id="samples" role="group" aria-label="脱敏样例"><button>运行回执</button><button>表单留档</button></div>
-  </div>
-  <div class="panel proof"><pre id="sample"></pre><p id="meaning" aria-live="polite"></p></div>
-</section>
-<section id="board">
-  <div class="split"><h2>运行看板</h2><p id="origin">内置模拟 · 按记录计数</p></div>
-  <div class="panel">
-    <div id="drop"><p>拖入脱敏 JSON（最大 2 MiB），仅在此页内存中解析。</p><input hidden id="file" type="file" accept=".json,application/json"><button class="primary" id="choose">选择文件</button><button id="reset">恢复示例</button></div>
-    <p id="status" role="status"></p>
-    <div class="metrics" id="metrics"></div>
-    <table aria-label="运行记录"><thead><tr><th>模拟编号</th><th>平台标签</th><th>状态</th></tr></thead><tbody id="records"></tbody></table>
-    <div class="actions" id="paging"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
-    <details><summary>查看日志格式与生成命令</summary>
-      <code>run_dir="$(mktemp -d)" &amp;&amp;
+      <g filter="url(#card-shadow)">
+        <rect x="108" y="38" width="204" height="264" rx="24" fill="url(#sheet)" transform="rotate(-12 210 170)"/>
+        <rect x="156" y="42" width="204" height="264" rx="24" fill="#9bc3ff" stroke="#d8e9ff" transform="rotate(10 258 174)"/>
+        <g transform="rotate(-3 226 204)">
+          <rect x="120" y="68" width="214" height="272" rx="24" fill="url(#face)" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="166" cy="114" r="15" fill="url(#sheet)"/>
+          <path d="M202 114h86" stroke="#162c56" stroke-width="9" stroke-linecap="round"/>
+          <path d="M154 162h138 M154 196h98 M154 230h128 M154 264h74" stroke="#9eb8df" stroke-width="9" stroke-linecap="round"/>
+          <rect x="154" y="294" width="112" height="22" rx="11" fill="#ecfdf5"/>
+          <circle cx="168" cy="305" r="4" fill="#047857"/>
+          <path d="M180 305h72" stroke="#047857" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+        <g id="stamp">
+          <circle cx="346" cy="268" r="58" fill="url(#sheet)" stroke="#ffffff" stroke-width="6"/>
+          <path d="M320 269l17 17 36-38" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+    </svg>
+  </header>
+
+  <section id="sim">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">01 / FAILURE SANDBOX</p>
+        <h2>两头严管，中间放手</h2>
+        <p class="section-sub">点击四种真实高频故障，对比传统脚本与 Apply Harness 的状态转移与防重边界。</p>
+      </div>
+      <div class="seg seg-4" id="cases" role="group" aria-label="四种故障场景">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn" type="button">同岗冲突</button>
+        <button class="seg-btn" type="button">表单改版</button>
+        <button class="seg-btn" type="button">提交前验证</button>
+        <button class="seg-btn" type="button">动作后断线</button>
+      </div>
+    </div>
+
+    <div class="panel" aria-live="polite">
+      <div class="canvas-shell">
+        <div class="canvas-bar">
+          <span id="rail-caption">实时状态轨迹 · 对比传统脚本与受控执行流</span>
+          <span class="canvas-legend">
+            <span class="legend-item"><i class="dot-ok"></i>已校验 / 确认</span>
+            <span class="legend-item"><i class="dot-warn"></i>人工接力 / 待核锁</span>
+            <span class="legend-item"><i class="dot-danger"></i>脚本越界 / 重投风险</span>
+          </span>
+        </div>
+        <canvas id="rail-canvas" aria-label="双轨状态转移可视化画布"></canvas>
+      </div>
+
+      <div class="tracks">
+        <div class="track-row" id="fixed"></div>
+        <div class="track-row" id="guarded"></div>
+      </div>
+
+      <div class="explain-bar">
+        <div class="explain-copy">
+          <span class="invariant-chip" id="invariant-label"></span>
+          <p id="tip"></p>
+          <div class="explain-meta">
+            <span>模拟提交调用：<strong id="submit-count">0</strong></span>
+            <span>重复投递风险：<strong id="dup-risk">已隔离</strong></span>
+            <span>核心模块：<strong id="module-ref"></strong></span>
+          </div>
+        </div>
+        <div class="explain-actions">
+          <button class="btn btn-primary" id="advance" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proof">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">02 / VERIFIABLE CONTRACTS</p>
+        <h2>什么算投递成功？</h2>
+        <p class="section-sub">台账状态全部由受信任边界内的机读结构驱动；缺失证据绝不等同于未发生动作。</p>
+      </div>
+      <div class="seg seg-3" id="samples" role="group" aria-label="脱敏契约样例">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn" type="button">运行回执</button>
+        <button class="seg-btn" type="button">人工交接</button>
+        <button class="seg-btn" type="button">待核锁定</button>
+      </div>
+    </div>
+
+    <div class="panel proof-grid">
+      <div class="code-box">
+        <div class="code-meta">contract.json · 脱敏机读摘要</div>
+        <pre id="sample"></pre>
+      </div>
+      <div class="proof-notes">
+        <p id="meaning" aria-live="polite"></p>
+        <ul class="check-list" id="contract-checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="board">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">03 / REDACTED RUN LEDGER</p>
+        <h2>离线运行看板</h2>
+        <p class="section-sub" id="origin">内置模拟 · 按记录计数</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="drop">
+        <p>拖入脱敏 JSON（最大 2 MiB），仅在当前页面内存中解析，不发送任何网络请求。</p>
+        <input hidden id="file" type="file" accept=".json,application/json">
+        <button class="btn btn-primary" id="choose" type="button">选择文件</button>
+        <button class="btn btn-subtle" id="reset" type="button">恢复示例</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="metrics" id="metrics"></div>
+      <div class="table-wrap">
+        <table aria-label="运行记录">
+          <thead>
+            <tr><th>模拟编号</th><th>平台标签</th><th>状态</th></tr>
+          </thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+      <div class="actions" id="paging">
+        <button class="btn btn-subtle" id="prev" type="button">上一页</button>
+        <span id="page"></span>
+        <button class="btn btn-subtle" id="next" type="button">下一页</button>
+      </div>
+
+      <details>
+        <summary>查看日志格式与本地导出命令</summary>
+        <div class="code-box code-box-mt">
+          <code>run_dir="$(mktemp -d)" &amp;&amp;
   python3 -B -m apply_harness demo --json &gt; "$run_dir/run.json" &amp;&amp;
   printf '%s\n' "$run_dir/run.json"</code>
-      <p>数组最多 5000 条。
-      每条必填 id（1 至 32 位英文字母、数字、下划线或短横线）与 state（confirmed、handoff 或 unconfirmed）。
-      可选 platform 为 1 至 64 个字符的虚构平台标签。
-      禁止附带其他字段。</p>
-      <pre>[{"id":"A","state":"confirmed","platform":"模拟站"}]</pre>
-    </details>
-  </div>
-</section>
+        </div>
+        <p class="schema-note">数组最多 5000 条。
+        每条必填 id（1 至 32 位英文字母、数字、下划线或短横线）与 state（confirmed、handoff 或 unconfirmed）；
+        可选 platform 为 1 至 64 个字符的虚构平台标签。
+        禁止附带其他字段，请勿导入原始台账。</p>
+        <div class="code-box"><pre>[{"id":"A","state":"confirmed","platform":"模拟站"}]</pre></div>
+      </details>
+    </div>
+  </section>
 </main>
-<footer>Apply Harness　/　MIT　·　仅供本人合规辅助。离线模拟不访问招聘网站，不绕过验证或反爬机制。</footer>
+
+<footer>
+  <span>Apply Harness · MIT License · 仅供本人合规辅助</span>
+  <span>零外部请求 · 离线模拟不访问招聘网站，绝不绕过验证或反爬机制</span>
+</footer>
+
 <script>
 "use strict";
 const el = id => document.getElementById(id);
 const root = document.documentElement;
-function theme(dark) {
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Inline closed-form cubic-bezier easing (Newton-Raphson + binary subdivision fallback)
+function bezierEasing(mX1, mY1, mX2, mY2) {
+  if (!(mX1 >= 0 && mX1 <= 1 && mX2 >= 0 && mX2 <= 1)) {
+    throw new RangeError("bezier x values must be in [0, 1]");
+  }
+  if (mX1 === mY1 && mX2 === mY2) return x => x;
+  const NEWTON_ITERATIONS = 4;
+  const NEWTON_MIN_SLOPE = 0.001;
+  const SUBDIVISION_PRECISION = 1e-7;
+  const SUBDIVISION_MAX_ITERATIONS = 10;
+  const TABLE_SIZE = 11;
+  const SAMPLE_STEP = 1 / (TABLE_SIZE - 1);
+  const A = (a1, a2) => 1 - 3 * a2 + 3 * a1;
+  const B = (a1, a2) => 3 * a2 - 6 * a1;
+  const C = a1 => 3 * a1;
+  const calcBezier = (t, a1, a2) => ((A(a1, a2) * t + B(a1, a2)) * t + C(a1)) * t;
+  const getSlope = (t, a1, a2) => 3 * A(a1, a2) * t * t + 2 * B(a1, a2) * t + C(a1);
+  const samples = new Float32Array(TABLE_SIZE);
+  for (let i = 0; i < TABLE_SIZE; ++i) {
+    samples[i] = calcBezier(i * SAMPLE_STEP, mX1, mX2);
+  }
+  function binarySubdivide(aX, aA, aB) {
+    let currentX, currentT, i = 0;
+    do {
+      currentT = aA + (aB - aA) / 2;
+      currentX = calcBezier(currentT, mX1, mX2) - aX;
+      if (currentX > 0) aB = currentT;
+      else aA = currentT;
+    } while (Math.abs(currentX) > SUBDIVISION_PRECISION && ++i < SUBDIVISION_MAX_ITERATIONS);
+    return currentT;
+  }
+  function newtonRaphson(aX, guessT) {
+    for (let i = 0; i < NEWTON_ITERATIONS; ++i) {
+      const slope = getSlope(guessT, mX1, mX2);
+      if (slope === 0) return guessT;
+      const currentX = calcBezier(guessT, mX1, mX2) - aX;
+      guessT -= currentX / slope;
+    }
+    return guessT;
+  }
+  function getTForX(aX) {
+    let intervalStart = 0;
+    let currentSample = 1;
+    const lastSample = TABLE_SIZE - 1;
+    for (; currentSample !== lastSample && samples[currentSample] <= aX; ++currentSample) {
+      intervalStart += SAMPLE_STEP;
+    }
+    --currentSample;
+    const denom = samples[currentSample + 1] - samples[currentSample] || 1;
+    const dist = (aX - samples[currentSample]) / denom;
+    const guessT = intervalStart + dist * SAMPLE_STEP;
+    const slope = getSlope(guessT, mX1, mX2);
+    if (slope >= NEWTON_MIN_SLOPE) return newtonRaphson(aX, guessT);
+    if (slope === 0) return guessT;
+    return binarySubdivide(aX, intervalStart, intervalStart + SAMPLE_STEP);
+  }
+  return x => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    return calcBezier(getTForX(x), mY1, mY2);
+  };
+}
+
+const easeDecel = bezierEasing(0.22, 1, 0.36, 1);
+
+function applyTheme(dark) {
   root.dataset.theme = dark ? "dark" : "light";
   el("theme").setAttribute("aria-pressed", String(dark));
-  el("theme").title = dark ? "切换到日间" : "切换到夜间";
+  el("theme").title = dark ? "切换到日间主题" : "切换到夜间主题";
+  drawRailFrame(railState.progress);
 }
-theme(matchMedia("(prefers-color-scheme: dark)").matches);
-el("theme").onclick = () => theme(root.dataset.theme !== "dark");
 
-function element(tag, text, style = "") {
+function element(tag, text, cls = "") {
   const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = style;
+  if (text !== "") node.textContent = text;
+  if (cls) node.className = cls;
   return node;
 }
-function selector(id, callback, initial) {
-  const buttons = Array.from(el(id).children);
+
+function mountSegmented(id, callback, initial) {
+  const group = el(id);
+  const buttons = Array.from(group.querySelectorAll("button"));
   function select(index) {
+    group.style.setProperty("--idx", String(index));
+    group.style.setProperty("--col", String(index % 2));
+    group.style.setProperty("--row", String(Math.floor(index / 2)));
     buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(index === n)));
     callback(index);
   }
-  buttons.forEach((button, n) => button.onclick = () => select(n));
+  buttons.forEach((button, n) => { button.onclick = () => select(n); });
   select(initial);
   return select;
 }
 
-const paths = [
+const scenarios = [
   {
-    fixed: ["定位输入框","按旧顺序填表","字段错位","复核失败"],
-    guarded: ["核域与查重","匹配字段引用","等待本人复核","尚未提交"],
-    after: ["核域与查重","匹配字段引用","模拟逐岗确认","核验回执"],
-    tip: "字段换了顺序。模型可建议映射，只有本人能决定是否继续。",
-    action: "模拟本人复核", result: "模拟回执与岗位匹配，台账已确认。未知字段仍须停下核对。"
+    name: "同岗多入口冲突",
+    invariant: "不变量：URL 规范化 + 别名连通图冲突仅预览，零重复认领",
+    module: "apply_harness/policy.py",
+    fixed: [
+      { t: "读取第二条链接", d: "带跟踪参数的同岗镜像页", s: "pass", b: "执行" },
+      { t: "仅比对原始字符串", d: "误判为未投递的新岗位", s: "fail", b: "漏判" },
+      { t: "再次填表并点击提交", d: "同一批次占用额外志愿位", s: "fail", b: "重投" },
+      { t: "台账与官网状态撕裂", d: "无法定位哪次记录生效", s: "fail", b: "脏状态" }
+    ],
+    guarded: [
+      { t: "规范化官网源与路径", d: "剔除跟踪参数，校验白名单域", s: "pass", b: "校验" },
+      { t: "构建别名连通图", d: "识别同租户同岗或跨单位冲突", s: "pass", b: "归并" },
+      { t: "降级为仅预览", d: "锁死认领入口，不占用并发槽", s: "hold", b: "拦截" },
+      { t: "保持原台账唯一真源", d: "等待人工确认后再决定排期", s: "wait", b: "待定" }
+    ],
+    after: [
+      { t: "规范化官网源与路径", d: "两个入口指向同一规范键", s: "pass", b: "校验" },
+      { t: "核对已有确认台账", d: "命中已占用根标识与配额上限", s: "pass", b: "命中" },
+      { t: "自动标记 locked", d: "跳过重复调度，保留原回执", s: "pass", b: "防重" },
+      { t: "重放批次提交为零", d: "重复入队不产生任何新提交", s: "ok-final", b: "零重投" }
+    ],
+    tip: "同一岗位换了入口链接或附加参数，传统脚本会直接重投。框架先在无锁规划阶段构建别名图，存在冲突时强制仅预览。",
+    result: "别名归并完成并命中已有台账根标识，调度器直接标记 locked，新增提交次数保持为 0。",
+    action: "模拟重复入队检验",
+    submitsBefore: "0 次（已拦截）",
+    submitsAfter: "0 次（重放零增量）",
+    riskBefore: "已拦截冲突",
+    riskAfter: "0 重复提交",
+    fixedStop: 1,
+    guardedStopBefore: 2,
+    guardedStopAfter: 3,
+    guardedToneBefore: "warn",
+    guardedToneAfter: "ok"
   },
   {
-    fixed: ["打开页面","出现滑块","等待超时","流程中断"],
-    guarded: ["核域与查重","保留草稿字段","等待本人验证","暂停调度"],
-    after: ["本人完成验证","复查历史与来源","恢复填表","待本人复核"],
-    tip: "提交前遇到滑块，保留字段标识。只有本人完成验证并确认前次执行已退出，才能恢复。",
-    action: "模拟验证后续跑", result: "已恢复草稿，仍需本人复核。验证完成不等于投递成功。"
+    name: "表单改版与未知字段",
+    invariant: "不变量：模型仅输出本地引用键，页面变动立即令旧复核失效",
+    module: "apply_harness/prompt_builder.py · intent.py",
+    fixed: [
+      { t: "按旧序号定位输入框", d: "官网重排了表单字段顺序", s: "pass", b: "执行" },
+      { t: "把联系方式写进错位栏", d: "无白名单与模式校验", s: "fail", b: "错填" },
+      { t: "直接触发提交按钮", d: "携带错误内容发出请求", s: "fail", b: "误投" },
+      { t: "事后无法撤回修改", d: "招聘端已落库错误资料", s: "fail", b: "不可逆" }
+    ],
+    guarded: [
+      { t: "核域与台账认领", d: "单写锁提交预约，隔离并发", s: "pass", b: "校验" },
+      { t: "模型仅提议字段引用", d: "固定前缀，不传原始简历数据", s: "pass", b: "隔离" },
+      { t: "本地严格解析并停下", d: "未知控件进入 stalled，待本人复核", s: "hold", b: "待核" },
+      { t: "尚未签发单次授权", d: "模型与浏览器均无提交权限", s: "wait", b: "未提交" }
+    ],
+    after: [
+      { t: "核域与台账认领", d: "页面摘要与岗位身份完全一致", s: "pass", b: "校验" },
+      { t: "本地解析批准字段", d: "仅写入白名单允许的安全补丁", s: "pass", b: "填充" },
+      { t: "本人逐岗确认签名", d: "绑定页面指纹的一次性内存授权", s: "pass", b: "授权" },
+      { t: "独立核验机读回执", d: "七字段匹配并落盘确认状态", s: "ok-final", b: "已确认" }
+    ],
+    tip: "企业网申表单调整了字段顺序或新增必填控件。模型只允许返回字段与本地引用键，不接触原简历；提交前必须由本人逐岗复核。",
+    result: "页面指纹与岗位信息核验一致后签发单次内存授权，执行一次动作并匹配独立回执，台账状态更新为已确认。",
+    action: "模拟本人复核通过",
+    submitsBefore: "0 次（等待复核）",
+    submitsAfter: "1 次（单次内存授权）",
+    riskBefore: "已阻断错填",
+    riskAfter: "已按指纹校验",
+    fixedStop: 1,
+    guardedStopBefore: 2,
+    guardedStopAfter: 3,
+    guardedToneBefore: "warn",
+    guardedToneAfter: "ok"
   },
   {
-    fixed: ["打开页面","执行提交","响应丢失","重试可能重投"],
-    guarded: ["核域与查重","复核后写入意图","动作后断线","待核锁定"],
-    after: ["核域与查重","复核后写入意图","只读查证","回执已确认"],
-    tip: "动作可能已经生效。保留锁定，只读核查历史，不再提交。",
-    action: "模拟找回回执", result: "补获与岗位匹配的模拟回执，状态更新为已确认。没有新增提交。"
+    name: "提交前登录或滑块验证",
+    invariant: "不变量：绝不绕过人机验证，动作前保留字段草稿交回本人",
+    module: "apply_harness/scheduler.py · ledger.py",
+    fixed: [
+      { t: "打开岗位申请页", d: "开始填充表单字段", s: "pass", b: "执行" },
+      { t: "弹出登录或滑块拦截", d: "脚本尝试盲目等待或模拟拖拽", s: "fail", b: "违规" },
+      { t: "触发风控或等待超时", d: "进程异常退出，上下文丢失", s: "fail", b: "中断" },
+      { t: "再次重跑丢失进度", d: "重复触发验证甚至账号受限", s: "fail", b: "受限" }
+    ],
+    guarded: [
+      { t: "核域与台账认领", d: "确认岗位归属与并发上限为 1", s: "pass", b: "校验" },
+      { t: "捕获动作前验证墙", d: "仅保存已批准字段标识到草稿", s: "pass", b: "留档" },
+      { t: "进入 handoff 交接态", d: "暂停调度，把页面交还本人处理", s: "hold", b: "待接力" },
+      { t: "拒绝绕过与自动重试", d: "等待旧执行器退出并重新核查", s: "wait", b: "暂停" }
+    ],
+    after: [
+      { t: "本人完成登录验证", d: "合规完成验证并确认旧进程退出", s: "pass", b: "本人" },
+      { t: "恢复前重新查重核域", d: "复查台账历史与当前页面来源", s: "pass", b: "复核" },
+      { t: "接续草稿完成填表", d: "仅更新允许字段，无重复创建", s: "pass", b: "续跑" },
+      { t: "停在提交前复核关口", d: "验证通过仍不等于投递授权", s: "hold", b: "待本人确认" }
+    ],
+    tip: "在写入提交意图之前遇到登录墙或滑块验证：框架只留存最小字段标识进入 handoff，交由本人处理，绝不尝试绕过验证码。",
+    result: "本人完成验证后重新核查历史记录并续跑草稿，最终仍稳妥停在提交前复核阶段——通过验证绝不自动触发提交。",
+    action: "模拟验证后续跑",
+    submitsBefore: "0 次（已交接）",
+    submitsAfter: "0 次（仍待复核）",
+    riskBefore: "零风控越界",
+    riskAfter: "零无人值守提交",
+    fixedStop: 1,
+    guardedStopBefore: 2,
+    guardedStopAfter: 2.5,
+    guardedToneBefore: "warn",
+    guardedToneAfter: "warn"
+  },
+  {
+    name: "提交动作后网络断线",
+    invariant: "不变量：意图先落盘，动作后断线永久锁死为只读查证，严禁自动重试",
+    module: "apply_harness/intent.py · evidence.py",
+    fixed: [
+      { t: "填写完成点击提交", d: "外部请求已发出到招聘端", s: "pass", b: "执行" },
+      { t: "响应超时或连接中断", d: "客户端未收到确认页面", s: "fail", b: "断线" },
+      { t: "异常捕获后自动重试", d: "再次发送相同提交请求", s: "fail", b: "高危双投" },
+      { t: "产生重复申请记录", d: "浪费志愿额度且难排查", s: "fail", b: "事故" }
+    ],
+    guarded: [
+      { t: "复核通过写入意图", d: "先原子持久化 submit_intent.json", s: "pass", b: "落盘" },
+      { t: "消耗一次性内存许可", d: "单进程单次触发，磁盘不可伪造", s: "pass", b: "执行" },
+      { t: "动作后断线未获回执", d: "立即转入 unconfirmed 待核锁定", s: "hold", b: "锁定" },
+      { t: "全面禁止自动重投", d: "仅允许只读查询历史回执核验", s: "wait", b: "只读" }
+    ],
+    after: [
+      { t: "读取已落盘不可变意图", d: "启动恢复先接管未决尝试", s: "pass", b: "恢复" },
+      { t: "只读访问招聘记录页", d: "零写入动作，读取原始字节证据", s: "pass", b: "只读" },
+      { t: "校验七元组与时间窗", d: "比对源域、岗位、动作与摘要", s: "pass", b: "验真" },
+      { t: "安全收敛为 confirmed", d: "补获有效回执，新增提交为零", s: "ok-final", b: "已确认" }
+    ],
+    tip: "点击提交后断线是最危险的时刻：远端可能已经受理。框架在动作前已原子落盘不可变意图，断线后锁定为 unconfirmed，严禁重试。",
+    result: "通过只读查证补获与原始意图匹配的模拟回执，状态安全收敛为 confirmed，全程零新增提交。",
+    action: "模拟只读找回回执",
+    submitsBefore: "1 次（锁死待核）",
+    submitsAfter: "1 次（+0 重试）",
+    riskBefore: "已阻断盲目重试",
+    riskAfter: "零重复提交",
+    fixedStop: 1,
+    guardedStopBefore: 2,
+    guardedStopAfter: 3,
+    guardedToneBefore: "warn",
+    guardedToneAfter: "ok"
   }
 ];
-function track(id, title, steps, passed) {
+
+const railCanvas = el("rail-canvas");
+const railState = {
+  index: 3,
+  advanced: false,
+  progress: 1,
+  rafId: 0,
+  lastTime: 0
+};
+
+function readCssColor(name) {
+  return getComputedStyle(root).getPropertyValue(name).trim();
+}
+
+function drawRailFrame(rawProgress) {
+  if (!railCanvas || !railCanvas.getContext) return;
+  const rect = railCanvas.getBoundingClientRect();
+  const cssW = Math.max(300, Math.round(rect.width || 640));
+  const cssH = 132;
+  const MAX_DPR = Math.min(window.devicePixelRatio || 1, 2);
+  if (railCanvas.width !== Math.round(cssW * MAX_DPR) || railCanvas.height !== Math.round(cssH * MAX_DPR)) {
+    railCanvas.width = Math.round(cssW * MAX_DPR);
+    railCanvas.height = Math.round(cssH * MAX_DPR);
+  }
+  const ctx = railCanvas.getContext("2d");
+  ctx.setTransform(MAX_DPR, 0, 0, MAX_DPR, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const sc = scenarios[railState.index];
+  const eased = easeDecel(Math.min(Math.max(rawProgress, 0), 1));
+  const cLine = readCssColor("--line-strong");
+  const cMuted = readCssColor("--muted");
+  const cInk = readCssColor("--ink");
+  const cPaper = readCssColor("--paper");
+  const cOk = readCssColor("--ok");
+  const cWarn = readCssColor("--warn");
+  const cDanger = readCssColor("--danger");
+  const cBlue = readCssColor("--blue");
+
+  const padL = cssW < 520 ? 78 : 118;
+  const padR = 30;
+  const span = Math.max(120, cssW - padL - padR);
+  const xs = [0, 1, 2, 3].map(i => padL + (span * i) / 3);
+  const yFixed = 42;
+  const yGuard = 96;
+
+  ctx.font = "600 12px -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = cMuted;
+  ctx.fillText("传统脚本", 8, yFixed);
+  ctx.fillStyle = cInk;
+  ctx.fillText("Apply Harness", 8, yGuard);
+
+  function drawTrack(y, stopIdx, tone, isFixed) {
+    // Base hairline
+    ctx.beginPath();
+    ctx.moveTo(xs[0], y);
+    ctx.lineTo(xs[3], y);
+    ctx.strokeStyle = cLine;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Animated signal progress along closed-form bezier curve
+    const targetX = xs[0] + (span * Math.min(stopIdx, 3)) / 3;
+    const activeX = xs[0] + (targetX - xs[0]) * eased;
+    const strokeCol = isFixed ? cDanger : (tone === "ok" ? cOk : cWarn);
+
+    ctx.beginPath();
+    ctx.moveTo(xs[0], y);
+    ctx.lineTo(activeX, y);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Stage nodes
+    for (let i = 0; i < 4; i++) {
+      const x = xs[i];
+      const reached = activeX >= x - 1;
+      const isStop = Math.round(stopIdx) === i;
+      ctx.beginPath();
+      ctx.arc(x, y, isStop && reached ? 8 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = reached ? (isStop ? strokeCol : (isFixed && i > stopIdx ? cLine : (isFixed ? cBlue : cOk))) : cPaper;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = reached ? (isStop ? strokeCol : (isFixed ? cBlue : cOk)) : cLine;
+      ctx.stroke();
+
+      if (isStop && reached) {
+        ctx.beginPath();
+        ctx.arc(x, y, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = strokeCol;
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Subtle step index label above node
+      ctx.font = "500 10.5px ui-monospace, SF Mono, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = reached ? cInk : cMuted;
+      ctx.fillText("0" + (i + 1), x, y - 18);
+    }
+
+    // Traveling leading pulse indicator while animating
+    if (eased < 0.995) {
+      ctx.beginPath();
+      ctx.arc(activeX, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = strokeCol;
+      ctx.fill();
+    }
+  }
+
+  const guardStop = railState.advanced ? sc.guardedStopAfter : sc.guardedStopBefore;
+  const guardTone = railState.advanced ? sc.guardedToneAfter : sc.guardedToneBefore;
+  drawTrack(yFixed, sc.fixedStop, "danger", true);
+  drawTrack(yGuard, guardStop, guardTone, false);
+}
+
+function animateRail(index, advanced) {
+  railState.index = index;
+  railState.advanced = advanced;
+  if (railState.rafId) {
+    cancelAnimationFrame(railState.rafId);
+    railState.rafId = 0;
+  }
+  if (reducedMotion()) {
+    railState.progress = 1;
+    drawRailFrame(1);
+    return;
+  }
+  railState.progress = 0;
+  railState.lastTime = performance.now();
+  const durationSec = 0.42;
+  function tick(now) {
+    const dt = Math.min(Math.max((now - railState.lastTime) / 1000, 0), 0.05);
+    railState.lastTime = now;
+    railState.progress = Math.min(1, railState.progress + dt / durationSec);
+    drawRailFrame(railState.progress);
+    if (railState.progress < 1) {
+      railState.rafId = requestAnimationFrame(tick);
+    } else {
+      railState.rafId = 0;
+    }
+  }
+  railState.rafId = requestAnimationFrame(tick);
+}
+
+function renderTrack(id, title, subtitle, steps) {
   const row = el(id);
-  row.replaceChildren(element("h3", title));
-  steps.forEach((label, i) => {
-    const style = i < passed ? "pass" : (i === passed ? "hold" : "wait");
-    const node = element("div", "", "node " + style);
-    node.append(element("b", label), element("span", "0" + (i + 1)));
-    row.append(node);
+  const head = element("div", "", "track-label");
+  head.append(element("span", title, "track-title"), element("span", subtitle, "track-sub"));
+  row.replaceChildren(head);
+  steps.forEach((item, i) => {
+    const card = element("div", "", "step-card tone-" + item.s);
+    const meta = element("div", "", "step-head");
+    meta.append(element("span", "0" + (i + 1), "step-idx"), element("span", item.b, "step-badge"));
+    card.append(meta, element("span", item.t, "step-title"), element("span", item.d, "step-detail"));
+    row.append(card);
   });
 }
+
 function simulate(index, advanced = false) {
-  const scenario = paths[index];
-  track("fixed", "传统脚本", scenario.fixed, index === 1 ? 1 : 2);
-  track("guarded", "Apply Harness", advanced ? scenario.after : scenario.guarded, advanced ? (index === 1 ? 3 : 4) : 2);
-  el("tip").textContent = advanced ? scenario.result : scenario.tip;
-  el("advance").textContent = advanced ? "重新模拟" : scenario.action;
+  const sc = scenarios[index];
+  renderTrack("fixed", "传统脚本", "无身份图 · 无意图锁", sc.fixed);
+  renderTrack("guarded", "Apply Harness", advanced ? "已完成受控处置" : "触发确定性护栏", advanced ? sc.after : sc.guarded);
+  el("rail-caption").textContent = "场景 0" + (index + 1) + " · " + sc.name + (advanced ? "（已演练处置）" : "（故障触发态）");
+  el("invariant-label").textContent = sc.invariant;
+  el("tip").textContent = advanced ? sc.result : sc.tip;
+  el("submit-count").textContent = advanced ? sc.submitsAfter : sc.submitsBefore;
+  el("dup-risk").textContent = advanced ? sc.riskAfter : sc.riskBefore;
+  el("module-ref").textContent = sc.module;
+  el("advance").textContent = advanced ? "重置本场景" : sc.action;
   el("advance").onclick = () => simulate(index, !advanced);
+  animateRail(index, advanced);
 }
-const selectCase = selector("cases", simulate, 2);
-document.querySelector(".hero .primary").onclick = () => selectCase(2);
-selector("samples", index => {
-  const view = index ? {id:"B",state:"handoff",draft:{fields:["full_name"]}} :
-    {id:"A",state:"confirmed",receipt:{kind:"receipt",status:"submitted"}};
-  el("sample").replaceChildren(element("code", JSON.stringify(view, null, 2)));
-  el("meaning").textContent = index ?
-    "交接摘要只列出草稿字段。等待本人处理登录验证，恢复前重新查重。" :
-    "岗位、动作、尝试和时间窗口都匹配，才计为已确认。这是回执摘要，不能作为授权或原始证据。";
+
+const selectCase = mountSegmented("cases", idx => simulate(idx, false), 3);
+document.querySelector(".hero .btn-primary").onclick = () => selectCase(3);
+
+const proofFixtures = [
+  {
+    data: {
+      id: "A",
+      state: "confirmed",
+      receipt: { kind: "receipt", status: "submitted", window_sec: 900, checksum: "sha256_verified" }
+    },
+    meaning: "只有通过受信任浏览器边界读出的独立回执，同时匹配来源域、岗位键、尝试号、动作摘要、时间窗口与原始字节 SHA-256，台账才会从 verifying 收敛为 confirmed。",
+    checks: [
+      { t: "七字段严格比对", d: "source、kind、status、key、attempt、action、observed_at 缺一即拒收，额外字段整包拒绝。" },
+      { t: "900 秒有效时间窗口", d: "回执观测时间必须晚于意图落盘时间且不超过 900 秒，防止过期旧记录冒充。" },
+      { t: "摘要仅证完整性", d: "原始证据与摘要分开留存，绝不把页面文字截图或模型判断当作投递授权。" }
+    ]
+  },
+  {
+    data: {
+      id: "B",
+      state: "handoff",
+      reason: "login",
+      draft: { fields: ["full_name"], saved: true }
+    },
+    meaning: "提交动作之前遇到登录墙、验证码或滑块时，立即停止自动推进，仅记录已批准的字段键名到最小草稿并交还本人处理，绝不绕过任何验证机制。",
+    checks: [
+      { t: "草稿不留敏感原值", d: "交接摘要只声明允许的字段标识，不把账号会话、验证码或个人敏感原件写进公开日志。" },
+      { t: "恢复前强制重新核查", d: "本人完成验证并确认旧执行器已退出后，恢复续跑前会重新核对官网域与防重台账。" },
+      { t: "验证完成不等于投递成功", d: "接续填表后仍停在提交前复核关口，等待本人逐岗确认。" }
+    ]
+  },
+  {
+    data: {
+      id: "C",
+      state: "unconfirmed",
+      intent: { persisted: true, immutable: true },
+      next_allowed: "read_only_receipt_check"
+    },
+    meaning: "只要单次提交动作可能已经发出，网络断线或缺少回执都会立即保留 unconfirmed 待核锁定。缺失证据永远不能证明远端未受理，因此严禁自动重试。",
+    checks: [
+      { t: "意图先于动作原子落盘", d: "在消耗 OneUseGrant 前通过临时文件、fsync 与原子重命名发布不可变 submit_intent.json。" },
+      { t: "启动优先恢复孤儿意图", d: "调度器每轮先执行崩溃恢复，接管所有未决尝试，绝不跳过待核锁定开启新提交。" },
+      { t: "显式闭环才可解除锁定", d: "仅当补获匹配回执转为 confirmed，或经本人复核外部缺失记录关闭，才结束锁定。" }
+    ]
+  }
+];
+
+mountSegmented("samples", index => {
+  const item = proofFixtures[index];
+  el("sample").replaceChildren(element("code", JSON.stringify(item.data, null, 2)));
+  el("meaning").textContent = item.meaning;
+  const list = el("contract-checks");
+  list.replaceChildren();
+  for (const row of item.checks) {
+    const li = element("li", "", "check-item");
+    li.append(element("span", row.t, "check-title"), element("span", row.d, "check-desc"));
+    list.append(li);
+  }
 }, 0);
+
+applyTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+el("theme").onclick = () => applyTheme(root.dataset.theme !== "dark");
+window.addEventListener("resize", () => drawRailFrame(railState.progress));
 
 const examples = [{"id":"A","state":"confirmed"},{"id":"B","state":"handoff"},{"id":"C","state":"unconfirmed"}];
 const labels = {confirmed:"已确认",handoff:"待接力",unconfirmed:"待核实"};
 let entries = [], page = 0, revision = 0;
+let prevMetrics = {total: 0, confirmed: 0, handoff: 0, unconfirmed: 0};
+let metricRaf = 0;
 const pageSize = 10;
 const maxFileBytes = 2 * 1024 * 1024;
 function valid(row) {
@@ -292,7 +1427,7 @@ function drawPage() {
   for (const row of shown) {
     const tr = element("tr", "");
     tr.append(element("td", row.id), element("td", row.platform?.trim() || "--"),
-      element("td", labels[row.state], row.state === "confirmed" ? "pass" : "hold"));
+      element("td", labels[row.state], row.state === "confirmed" ? "state-ok" : "state-hold"));
     body.append(tr);
   }
   if (!shown.length) {
@@ -307,6 +1442,46 @@ function drawPage() {
 }
 el("prev").onclick = () => { page--; drawPage(); };
 el("next").onclick = () => { page++; drawPage(); };
+function animateMetrics(targetCounts, nodesByKey) {
+  if (metricRaf && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(metricRaf);
+    metricRaf = 0;
+  }
+  const canAnimate = typeof requestAnimationFrame === "function" &&
+    typeof performance === "object" &&
+    typeof matchMedia === "function" &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    typeof bezierEasing === "function";
+  if (!canAnimate) {
+    for (const [k, v] of Object.entries(targetCounts)) {
+      nodesByKey[k].textContent = String(v);
+    }
+    prevMetrics = {...targetCounts};
+    return;
+  }
+  const startCounts = {...prevMetrics};
+  const curve = bezierEasing(0.22, 1, 0.36, 1);
+  let last = performance.now();
+  let elapsed = 0;
+  const dur = 0.28;
+  function step(now) {
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+    last = now;
+    elapsed = Math.min(dur, elapsed + dt);
+    const kVal = curve(elapsed / dur);
+    for (const [k, target] of Object.entries(targetCounts)) {
+      const from = startCounts[k] || 0;
+      nodesByKey[k].textContent = String(Math.round(from + (target - from) * kVal));
+    }
+    if (elapsed < dur) {
+      metricRaf = requestAnimationFrame(step);
+    } else {
+      metricRaf = 0;
+      prevMetrics = {...targetCounts};
+    }
+  }
+  metricRaf = requestAnimationFrame(step);
+}
 function render(rows) {
   entries = rows;
   page = 0;
@@ -314,13 +1489,18 @@ function render(rows) {
   el("status").textContent = rows.length ? "" : "已载入空数组。";
   const counts = {confirmed:0,handoff:0,unconfirmed:0};
   for (const row of rows) counts[row.state]++;
+  const target = {total:rows.length, ...counts};
   const metrics = el("metrics");
   metrics.replaceChildren();
-  for (const [name, total] of Object.entries({total:rows.length, ...counts})) {
-    const tile = element("div", labels[name] || "总记录");
-    tile.append(element("strong", String(total)));
+  const valueNodes = {};
+  for (const [name, total] of Object.entries(target)) {
+    const tile = element("div", labels[name] || "总记录", "metric-tile");
+    const strong = element("strong", String(total));
+    tile.append(strong);
     metrics.append(tile);
+    valueNodes[name] = strong;
   }
+  animateMetrics(target, valueNodes);
   drawPage();
 }
 async function load(files) {

@@ -139,7 +139,7 @@ RULES = [(code, re.compile(pattern, re.I)) for code, pattern in
 INLINE = re.compile(r"(?<![\w.-])(?:[^\W_](?:[^\W_]|-)*\.)+(?:[^\W\d_]{2,}|xn--[\w-]+)(?![\w-]|\.\w)")
 FILE_TYPES = {"md", "svg", "html", "py", "txt", "example", "json", "yml", "yaml", "toml", "log", "lock", "gz"}
 CODE_NAMES = {"json.loads", "profile.name", "profile.email", "json.dumps", "os.path.join", "modelrunner.propose",
-              "matrix.python", "matrix.mask", "tool.setuptools", "core.fsmonitor", "os.exec",
+              "matrix.os", "matrix.python", "matrix.mask", "tool.setuptools", "core.fsmonitor", "os.exec",
               "os.fork", "os.spawn", "os.system", "socket.socket", "subprocess.popen",
               "tempfile.temporarydirectory", "record.receipt", "job.title", "job.unit", "job.url"}
 
@@ -198,44 +198,38 @@ def inline_domains(value, *, fragment=False):
     return False
 
 
-# Recognize exact member expressions only in the inline script, outside literals.
-# Other rules, including URLs, contacts, keys and private terms, still see the full line.
-SCRIPT_API = {
-    "Array": "from isArray",
-    "JSON": "parse stringify",
-    "Math": "ceil",
-    "Object": "entries hasOwn keys",
-    "body": "append insertRow replaceChildren",
-    "button": "onclick setAttribute",
-    "buttons": "forEach",
-    "document": "createElement documentElement getElementById querySelector",
-    "drop": "classList:add classList:remove ondragleave ondragover",
-    "empty": "append",
-    "entries": "length slice",
-    "event": "dataTransfer:files preventDefault target:files target:value",
-    "files": "length",
-    "metrics": "append replaceChildren",
-    "node": "append className textContent",
-    "root": "dataset:theme",
-    "row": "append id platform replaceChildren state",
-    "rows": "findIndex length",
-    "scenario": "action after fixed guarded result tip",
-    "shown": "length",
-    "steps": "forEach",
-    "tile": "append",
-    "tr": "append",
-    "window": "ondragover ondrop",
-}
-JS_MEMBERS = {(base + "." + suffix.replace(":", ".")).casefold()
-              for base, names in SCRIPT_API.items() for suffix in names.split()}
+# Track the end of each text region and braces inside template expressions.
+JS_CODE = re.compile(r"""[/][*/]|['"`{}]""")
+JS_END = {"*/": re.compile(r"\*/"), "`": re.compile(r"\$\{|`|[\\]."),
+          "'": re.compile(r"'|[\\]."), '"': re.compile(r'"|[\\].')}
+
+
+def script_text(line, stack):
+    start = pos = 0
+    while match := JS_END.get(stack[-1], JS_CODE).search(line, pos):
+        end, mark, pos = stack[-1], match[0], match.end()
+        if mark.startswith("\\"):
+            continue
+        if mark == "//":
+            yield line[pos:]
+            return
+        if end != "}":
+            yield line[start:match.start()]
+        if mark == end:
+            if len(stack) > 1:
+                stack.pop()
+        else:
+            stack.append({"{": "}", "${": "}", "/*": "*/"}.get(mark, mark))
+        start = pos
+    if stack[-1] in ("'", '"'):
+        stack.pop()
+        yield line
+    elif stack[-1] != "}":
+        yield line[start:]
 
 
 def script_line(value):
-    parts = re.split(r"""("[^"]*"|'[^']*'|`[^`]*`|[/]{2}.*$)""", value)
-    for index in range(0, len(parts), 2):
-        parts[index] = INLINE.sub(lambda m: " " if m[0].casefold() in JS_MEMBERS else m[0],
-                                  parts[index])
-    return "".join(parts)
+    return value if INLINE.fullmatch(value.strip()) else ""
 
 
 SVG_NS = "http:" + "/" * 2 + "www" + "." + "w3" + "." + "org/2000/svg"
@@ -388,11 +382,15 @@ class Audit:
         self.checked.add((data, python, svg, html))
         text = text.replace("\r\n", "\n").replace("\r", "\n")
         fragments = python_text(text) if python else None
-        script = False
+        script = None
         for number, line in enumerate(text.split("\n"), 1):
-            if html and line.strip() in {"<script>", "</script>"}:
-                script = line.strip() == "<script>"
             alerts = set()
+            if script and re.search(r"(?i)</script\b", line):
+                script = None
+            elif script:
+                for part in script_text(line, script):
+                    if any(inline_domains(v) for raw in {part, unescape(part)} for v in views(raw)):
+                        alerts.add("P05")
             if fragments is not None and any(
                     inline_domains(view, fragment=True)
                     for part in fragments.get(number, ()) for view in views(part)):
@@ -405,10 +403,12 @@ class Audit:
                     alerts.add("P00")
                 alerts.update(code for code, pattern in RULES if pattern.search(value))
                 check = value.replace('xmlns="' + SVG_NS + '"', "") if svg else value
-                if bad_source(check, python=fragments is not None, script=script):
+                if bad_source(check, python=fragments is not None, script=bool(script)):
                     alerts.add("P05")
                 if high_entropy(value):
                     alerts.add("P06")
+            if html and script is None and re.fullmatch(r"(?i)\s*<script(?:\s+[^>]*)?>\s*", line):
+                script = ["}"]
             for rule in sorted(alerts):
                 self.hit(rule, source, number)
 

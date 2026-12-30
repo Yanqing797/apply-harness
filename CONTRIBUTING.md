@@ -9,10 +9,11 @@ obtain independent review of all authority, storage and release changes.
 
 Use ordinary contribution metadata. The public workflow tests the checked-out
 source and index, including a temporary synthetic privacy fixture. It does not
-apply release identity checks to contributors or platform merge commits. Run on
-Python 3.9 and 3.14 with pytest and Git, under umask 022 and 077. Disable plugin
-autoload and run the tests and demo offline. Install Node 18+ for the dashboard
-import tests. They skip when the node executable is unavailable.
+apply release identity checks to contributors or platform merge commits.
+CI runs Python 3.9 on `ubuntu-22.04` and Python 3.11 and 3.14 on `ubuntu-latest`.
+Test each version with pytest and Git under both `umask 022` and `umask 077`.
+Disable plugin autoload and run the tests and demo offline. Install Node 18+
+for the dashboard import tests. They skip when the node executable is unavailable.
 
 ~~~sh
 python -B -W error -m pytest -q -p no:cacheprovider

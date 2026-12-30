@@ -2,6 +2,7 @@ import io
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 import sys
 import tarfile
@@ -365,8 +366,11 @@ def test_public_ci_script(repo):
     env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
     result = subprocess.run(["bash", "-eo", "pipefail", "-c", commands[start:]],
                             cwd=repo, env=env, text=True, capture_output=True)
-    assert result.returncode == 0 and "Synthetic detection verified" in result.stdout
+    assert result.returncode == 0
     assert not result.stderr
+    summary, confirmation = result.stdout.splitlines()
+    assert re.fullmatch(r"S00 total [1-9]\d* 0", summary)
+    assert confirmation == "Synthetic detection verified"
     check(repo, 1, "--history")
 
 
